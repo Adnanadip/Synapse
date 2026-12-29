@@ -1,0 +1,302 @@
+/* Synapse Design System — Shared Layout, Navigation, Cards & Controls */
+
+.page-shell {
+    padding: 1.5rem;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* Top Navigation */
+.top-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border-tech);
+    margin-bottom: 2.5rem;
+}
+
+.brand-link {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+}
+
+.brand-logo {
+    height: 40px;
+    width: auto;
+    display: block;
+}
+
+.nav-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.status-indicator {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.back-link {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    border: 1px solid var(--border-tech);
+    padding: 0.45rem 0.85rem;
+    border-radius: var(--radius-sm);
+    transition: all var(--ease);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    white-space: nowrap;
+}
+
+.back-link:hover {
+    color: var(--text-primary);
+    border-color: var(--border-hover);
+    background-color: var(--bg-surface);
+}
+
+/* Hub & Dashboard Headers */
+.workspace-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+}
+
+.workspace-header h1 {
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+}
+
+.workspace-header p {
+    font-size: 1.6rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    letter-spacing: -0.02em;
+}
+
+/* Search Input */
+.search-container input {
+    width: 100%;
+    max-width: 520px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-tech);
+    color: var(--text-primary);
+    padding: 0.75rem 1.15rem;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    transition: all var(--ease);
+}
+
+.search-container input:focus {
+    outline: none;
+    border-color: var(--accent-cyan);
+    background-color: var(--bg-surface-elevated);
+    box-shadow: 0 0 0 3px var(--accent-cyan-dim);
+}
+
+/* Card Grid */
+.grid-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 1.25rem;
+}
+
+.utility-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-tech);
+    border-radius: var(--radius-md);
+    padding: 1.4rem;
+    text-decoration: none;
+    color: var(--text-primary);
+    transition: all var(--ease);
+    display: flex;
+    flex-direction: column;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
+}
+
+.utility-card:hover {
+    border-color: var(--border-hover);
+    background-color: var(--bg-surface-elevated);
+    transform: translateY(-2px);
+}
+
+.utility-card.coming-soon {
+    opacity: 0.65;
+}
+
+.utility-card.coming-soon:hover {
+    transform: none;
+    opacity: 0.8;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--text-muted);
+}
+
+.card-header-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.card-id {
+    letter-spacing: 0.05em;
+}
+
+.utility-card h2 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin-bottom: 0.45rem;
+}
+
+.utility-card p {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    flex-grow: 1;
+}
+
+/* Status Badges */
+.status-badge {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.18rem 0.5rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-tech);
+    color: var(--text-muted);
+}
+
+.status-badge.ready {
+    color: var(--accent-green);
+    border-color: rgba(0, 255, 127, 0.35);
+    background-color: var(--accent-green-dim);
+}
+
+.status-badge.planned {
+    color: var(--text-muted);
+    border-color: var(--border-tech);
+}
+
+/* Buttons */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.55rem 0.95rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-tech);
+    background-color: var(--bg-surface-elevated);
+    color: var(--text-primary);
+    font-size: 0.84rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--ease);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.btn:hover {
+    border-color: var(--border-hover);
+    background-color: #2A2F37;
+}
+
+.btn:active {
+    transform: translateY(1px);
+}
+
+.btn-primary {
+    background-color: var(--accent-cyan);
+    border-color: var(--accent-cyan);
+    color: #081014;
+    font-weight: 600;
+}
+
+.btn-primary:hover {
+    background-color: #22DDF7;
+    border-color: #22DDF7;
+}
+
+.btn-ghost {
+    background-color: transparent;
+    border-color: var(--border-tech);
+    color: var(--text-muted);
+}
+
+.btn-ghost:hover {
+    color: var(--text-primary);
+    border-color: var(--border-hover);
+    background-color: var(--bg-surface);
+}
+
+.btn-sm {
+    padding: 0.38rem 0.7rem;
+    font-size: 0.76rem;
+    font-family: var(--font-mono);
+}
+
+/* Accent Dots */
+.accent-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.cyan { background-color: var(--accent-cyan); }
+.amber { background-color: var(--accent-amber); }
+.coral { background-color: var(--accent-coral); }
+.green { background-color: var(--accent-green); }
+
+.pulse {
+    background-color: var(--accent-cyan);
+    box-shadow: 0 0 8px var(--accent-cyan);
+    animation: synapse-blink 2s infinite;
+}
+
+@keyframes synapse-blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.38; }
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+    .page-shell {
+        padding: 1rem;
+    }
+
+    .top-nav {
+        margin-bottom: 1.75rem;
+        padding-bottom: 1rem;
+    }
+
+    .brand-logo {
+        height: 32px;
+    }
+
+    .workspace-header p {
+        font-size: 1.35rem;
+    }
+}

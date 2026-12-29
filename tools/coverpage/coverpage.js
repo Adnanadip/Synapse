@@ -36,7 +36,7 @@
 
     };
 
-    const DEFAULT_LOGO_SRC = './asset/frontPage/buetLogo.jpg';
+    const DEFAULT_LOGO_SRC = '../../asset/frontPage/buetLogo.jpg';
 
     let currentLogoSrc = DEFAULT_LOGO_SRC;
     let currentAccentColor = '#a11f24';
