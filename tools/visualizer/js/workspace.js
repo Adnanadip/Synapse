@@ -9,6 +9,11 @@
 
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let chartTimer = null;
+  const scheduleChartRender = (delay = 100) => {
+    clearTimeout(chartTimer);
+    chartTimer = setTimeout(renderChart, delay);
+  };
 
   const params = new URLSearchParams(window.location.search);
   const initialChart = R.getChart(params.get('chart') || 'scatter').id;
@@ -289,9 +294,9 @@
     renderChart();
   });
 
-  $('#titleInput').addEventListener('input', e => { state.title = e.target.value; renderChart(); });
-  $('#xLabelInput').addEventListener('input', e => { state.xLabel = e.target.value; renderChart(); });
-  $('#yLabelInput').addEventListener('input', e => { state.yLabel = e.target.value; renderChart(); });
+  $('#titleInput').addEventListener('input', e => { state.title = e.target.value; scheduleChartRender(120); });
+  $('#xLabelInput').addEventListener('input', e => { state.xLabel = e.target.value; scheduleChartRender(120); });
+  $('#yLabelInput').addEventListener('input', e => { state.yLabel = e.target.value; scheduleChartRender(120); });
   $('#paletteSelect').addEventListener('change', e => { state.palette = e.target.value; renderChart(); });
   $('#gridToggle').addEventListener('change', e => { state.showGrid = e.target.checked; renderChart(); });
   $('#logXToggle').addEventListener('change', e => { state.logX = e.target.checked; renderChart(); });
@@ -311,17 +316,17 @@
   $('#fontSizeInput').addEventListener('input', e => {
     state.fontSize = Number(e.target.value);
     $('#fontSizeVal').textContent = e.target.value;
-    renderChart();
+    scheduleChartRender(80);
   });
   $('#markerSizeInput').addEventListener('input', e => {
     state.markerSize = Number(e.target.value);
     $('#markerSizeVal').textContent = e.target.value;
-    renderChart();
+    scheduleChartRender(80);
   });
   $('#opacityInput').addEventListener('input', e => {
     state.opacity = Number(e.target.value) / 100;
     $('#opacityVal').textContent = e.target.value;
-    renderChart();
+    scheduleChartRender(80);
   });
   $('#styleOptions').addEventListener('change', e => {
     const chk = e.target.closest('input[data-opt]');
@@ -355,7 +360,7 @@
     state[rng.dataset.range] = Number(rng.value);
     const label = rng.previousElementSibling.querySelector('strong');
     if (label) label.textContent = rng.value;
-    renderChart();
+    scheduleChartRender(80);
   });
 
   $('#addRowBtn').addEventListener('click', () => {

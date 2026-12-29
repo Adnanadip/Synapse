@@ -163,12 +163,30 @@
 
                     <div id="groupBlock" class="hidden">
                         <div class="field">
-                            <label for="groupRolls">Group Roll Numbers <span class="hint-inline">(comma separated)</span></label>
-                            <textarea id="groupRolls" placeholder="e.g. XXXXXXXX, YYYYYYYY, ZZZZZZZZ"></textarea>
+                            <label for="groupMode">Group List Format</label>
+                            <select id="groupMode">
+                                <option value="rolls" selected>Roll Numbers Only (Grid)</option>
+                                <option value="members">Names &amp; Roll Numbers (Table)</option>
+                            </select>
                         </div>
-                        <div class="field">
-                            <label for="rollsPerRow">Roll Numbers per Row</label>
-                            <input type="number" id="rollsPerRow" min="1" max="8" value="5">
+
+                        <div id="groupRollsBlock">
+                            <div class="field">
+                                <label for="groupRolls">Group Roll Numbers <span class="hint-inline">(comma separated)</span></label>
+                                <textarea id="groupRolls" placeholder="e.g. 2311001, 2311002, 2311003"></textarea>
+                            </div>
+                            <div class="field">
+                                <label for="rollsPerRow">Roll Numbers per Row</label>
+                                <input type="number" id="rollsPerRow" min="1" max="8" value="5">
+                            </div>
+                        </div>
+
+                        <div id="groupMembersBlock" class="hidden">
+                            <div class="field">
+                                <label>Lab Mates (Name &amp; Roll)</label>
+                                <div id="memberList" class="member-list"></div>
+                                <button type="button" id="addMemberBtn" class="btn btn-sm btn-ghost full-width">+ Add Lab Mate</button>
+                            </div>
                         </div>
                     </div>
                 </fieldset>
@@ -198,6 +216,31 @@
                             <button type="button" class="swatch" data-color="#1f3a5f" style="background:#1f3a5f" title="Navy"></button>
                             <button type="button" class="swatch" data-color="#0f6e4f" style="background:#0f6e4f" title="Forest"></button>
                             <button type="button" class="swatch" data-color="none" style="background:#ffffff;border:1px solid #555" title="None"></button>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="bgImageUpload">Background Image <span class="hint-inline">(optional watermark / cover)</span></label>
+                        <input type="file" id="bgImageUpload" accept="image/*">
+                    </div>
+
+                    <div id="bgControlsBlock" class="hidden">
+                        <div class="field-row">
+                            <div class="field">
+                                <label for="bgOpacity">Opacity: <strong id="bgOpacityVal">15</strong>%</label>
+                                <input type="range" id="bgOpacity" min="5" max="100" step="1" value="15">
+                            </div>
+                            <div class="field">
+                                <label for="bgSizeMode">Fit Mode</label>
+                                <select id="bgSizeMode">
+                                    <option value="cover" selected>Cover (Full Page)</option>
+                                    <option value="contain">Contain (Watermark)</option>
+                                    <option value="tile">Tile (Repeat)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <button type="button" id="removeBgBtn" class="btn btn-sm btn-ghost full-width">Remove Background Image</button>
                         </div>
                     </div>
 
