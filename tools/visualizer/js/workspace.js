@@ -25,8 +25,8 @@
     title: '',
     xLabel: '',
     yLabel: '',
-    palette: 'synapse',
-    canvasMode: 'dark',
+    palette: 'publication',
+    canvasMode: (window.SynapseTheme ? window.SynapseTheme.get() : 'light'),
     showGrid: true,
     logX: false,
     logY: false,
@@ -106,7 +106,6 @@
     $('#opacityInput').value = Math.round(state.opacity * 100);
     $('#opacityVal').textContent = Math.round(state.opacity * 100);
     $('#chartAspectBox').setAttribute('data-aspect', state.aspect);
-    $('#themeToggleBtn').textContent = state.canvasMode === 'dark' ? 'Light Mode' : 'Dark Mode';
     $('#chartCard').classList.toggle('light-canvas', state.canvasMode === 'light');
   }
 
@@ -276,8 +275,11 @@
   $('#sampleBtn').addEventListener('click', () => { showError(''); loadSample(state.chartId); });
   $('#downloadCsvBtn').addEventListener('click', () => Exporter.exportCSV(state.dataset, state.title));
 
-  $('#themeToggleBtn').addEventListener('click', () => {
-    state.canvasMode = state.canvasMode === 'dark' ? 'light' : 'dark';
+  // Sync chart canvas automatically with the global Light / Dark toggle
+  window.addEventListener('synapse:themechange', e => {
+    const mode = e.detail && e.detail.theme === 'dark' ? 'dark' : 'light';
+    if (state.canvasMode === mode) return;
+    state.canvasMode = mode;
     syncInputsFromState();
     renderChart();
   });

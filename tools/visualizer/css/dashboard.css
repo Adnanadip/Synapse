@@ -65,16 +65,17 @@
 }
 
 .viz-card:hover {
-    border-color: var(--c);
+    border-color: var(--border-hover);
+    border-top-color: var(--c);
 }
 
 .viz-card .accent-dot {
     background: var(--c);
-    box-shadow: 0 0 8px var(--c);
 }
 
 .viz-card .card-id {
     color: var(--c);
+    font-weight: 600;
 }
 
 .engine-tag {

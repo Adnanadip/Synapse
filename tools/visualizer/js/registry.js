@@ -1,11 +1,11 @@
 /* Single source of truth for the Synapse Data Visualizer (Dopamine-01) */
 window.VIZ_REGISTRY = {
   categories: [
-    { id: 'basic', name: 'Charts', accent: '#00D2EF' },
-    { id: 'dist', name: 'Statistical Distribution', accent: '#FFC72C' },
-    { id: 'bio', name: 'Biomedical & Bioinformatics', accent: '#00FF7F' },
-    { id: 'net', name: 'Networks, Hierarchies & Flow', accent: '#FF5C5C' },
-    { id: 'dim', name: 'Dimensionality Reduction & Text', accent: '#A78BFA' }
+    { id: 'basic', name: 'Charts', accent: '#0284C7' },
+    { id: 'dist', name: 'Statistical Distribution', accent: '#D97706' },
+    { id: 'bio', name: 'Biomedical & Bioinformatics', accent: '#059669' },
+    { id: 'net', name: 'Networks, Hierarchies & Flow', accent: '#E11D48' },
+    { id: 'dim', name: 'Dimensionality Reduction & Text', accent: '#7C3AED' }
   ],
   charts: [
     {
