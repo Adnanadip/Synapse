@@ -28,26 +28,45 @@ window.SynapseViz.Builders = (() => {
     if (state.logX) layout.xaxis.type = 'log';
     if (state.logY) layout.yaxis.type = 'log';
 
+    const markerSize = Number(state.markerSize) || 9;
+    const opacity = state.opacity !== undefined ? Number(state.opacity) : 0.9;
+    const showValues = !!state.showValues;
+
     if (chartId === 'scatter') {
       const groups = groupRows(rows, map.color);
       Object.entries(groups).forEach(([gName, gRows], idx) => {
         data.push({
-          type: 'scatter', mode: 'markers', name: gName,
+          type: 'scatter', mode: showValues ? 'markers+text' : 'markers', name: gName,
           x: gRows.map(r => r[map.x]), y: gRows.map(r => r[map.y]),
-          text: map.label ? gRows.map(r => r[map.label]) : undefined,
-          marker: { size: 9, color: pal[idx % pal.length], opacity: 0.9, line: { width: 1, color: canvas.bg } }
+          text: map.label ? gRows.map(r => r[map.label]) : gRows.map(r => r[map.y]),
+          textposition: 'top center',
+          textfont: { size: 10, color: canvas.text },
+          marker: { size: markerSize, color: pal[idx % pal.length], opacity, line: { width: 1, color: canvas.bg } }
         });
       });
-      if (state.showTrendline) {
-        const reg = S().linearRegression(rows.map(r => r[map.x]), rows.map(r => r[map.y]));
+      const regType = state.regType || (state.showTrendline ? 'linear' : 'none');
+      if (regType !== 'none') {
+        const reg = S().fitRegression(rows.map(r => r[map.x]), rows.map(r => r[map.y]), regType);
         if (reg) {
           data.push({
-            type: 'scatter', mode: 'lines', name: 'Linear Fit',
+            type: 'scatter', mode: 'lines', name: `Fit (${regType})`,
             x: reg.lineX, y: reg.lineY,
-            line: { color: '#FFC72C', width: 2, dash: 'dash' }
+            line: { color: '#FFC72C', width: 2.5, dash: 'dash' }
           });
-          summaryHtml = `<span class="stat-pill">${reg.eq}</span>`;
+          summaryHtml = `<span class="stat-pill">${reg.eq}</span><span class="stat-pill">R² = <strong>${reg.r2.toFixed(4)}</strong></span><span class="stat-pill">RMSE = <strong>${reg.rmse.toFixed(3)}</strong></span>`;
+          if (state.showEqOnChart) {
+            layout.annotations = (layout.annotations || []).concat([{
+              xref: 'paper', yref: 'paper', x: 0.02, y: 0.96, showarrow: false,
+              text: `<b>${reg.eq}</b><br>R² = ${reg.r2.toFixed(4)} | RMSE = ${reg.rmse.toFixed(3)}`,
+              align: 'left', font: { size: 11, color: canvas.text },
+              bgcolor: canvas.mode === 'light' ? 'rgba(255,255,255,0.88)' : 'rgba(18,20,23,0.85)',
+              bordercolor: '#FFC72C', borderwidth: 1, borderpad: 6
+            }]);
+          }
         }
+      } else {
+        const ys = rows.map(r => Number(r[map.y])).filter(Number.isFinite);
+        if (ys.length) summaryHtml = `<span class="stat-pill">n = <strong>${ys.length}</strong></span><span class="stat-pill">Mean Y = <strong>${S().mean(ys).toFixed(2)}</strong></span><span class="stat-pill">SD Y = <strong>${S().std(ys).toFixed(2)}</strong></span>`;
       }
     } else if (chartId === 'bubble') {
       const sizes = rows.map(r => Math.max(0.1, Number(r[map.size]) || 1));
@@ -55,12 +74,13 @@ window.SynapseViz.Builders = (() => {
       const groups = groupRows(rows, map.color);
       Object.entries(groups).forEach(([gName, gRows], idx) => {
         data.push({
-          type: 'scatter', mode: 'markers', name: gName,
+          type: 'scatter', mode: showValues ? 'markers+text' : 'markers', name: gName,
           x: gRows.map(r => r[map.x]), y: gRows.map(r => r[map.y]),
           text: gRows.map(r => `${map.size}: ${r[map.size]}`),
+          textposition: 'top center',
           marker: {
-            size: gRows.map(r => 10 + (Math.max(0, Number(r[map.size]) || 0) / maxS) * 34),
-            color: pal[idx % pal.length], opacity: 0.8, line: { width: 1.2, color: canvas.bg }
+            size: gRows.map(r => 10 + (Math.max(0, Number(r[map.size]) || 0) / maxS) * (markerSize * 3.8)),
+            color: pal[idx % pal.length], opacity, line: { width: 1.2, color: canvas.bg }
           }
         });
       });
@@ -71,8 +91,9 @@ window.SynapseViz.Builders = (() => {
         data.push({
           type: 'scatter', mode: 'lines+markers', name: yc,
           x: rows.map(r => r[map.x]), y: rows.map(r => r[yc]),
+          fill: state.fillArea ? 'tozeroy' : 'none',
           line: { width: 2.5, shape: state.smooth ? 'spline' : 'linear', color: pal[idx % pal.length] },
-          marker: { size: 6 }
+          marker: { size: Math.max(4, markerSize - 2), opacity }
         });
       });
     } else if (chartId === 'multiaxis') {
@@ -119,17 +140,39 @@ window.SynapseViz.Builders = (() => {
     } else if (chartId === 'bar') {
       const groups = groupRows(rows, map.color);
       const horiz = !!state.horizontal;
+      const errMode = state.errorBarMode || 'none';
       layout.barmode = state.stacked ? 'stack' : 'group';
       Object.entries(groups).forEach(([gName, gRows], idx) => {
-        const xs = gRows.map(r => r[map.x]);
-        const ys = gRows.map(r => Number(r[map.y]) || 0);
-        data.push({
+        // Aggregate duplicate X categories so SD/SEM/CI95 error bars work automatically!
+        const byX = {};
+        gRows.forEach(r => {
+          const xk = String(r[map.x]);
+          const yv = Number(r[map.y]);
+          if (!byX[xk]) byX[xk] = [];
+          if (Number.isFinite(yv)) byX[xk].push(yv);
+        });
+        const xs = Object.keys(byX);
+        const ys = xs.map(k => S().mean(byX[k]));
+        const errs = errMode !== 'none' ? xs.map(k => S().errorValue(byX[k], errMode)) : null;
+        const trace = {
           type: 'bar', name: gName,
           orientation: horiz ? 'h' : 'v',
           x: horiz ? ys : xs, y: horiz ? xs : ys,
-          marker: { color: pal[idx % pal.length], opacity: 0.92 }
-        });
+          text: showValues ? ys.map(v => Number.isFinite(v) ? v.toFixed(2) : '') : undefined,
+          textposition: showValues ? 'outside' : 'none',
+          marker: { color: pal[idx % pal.length], opacity }
+        };
+        if (errs && errs.some(e => e > 0)) {
+          const errObj = { type: 'data', array: errs, visible: true, color: canvas.text, thickness: 1.5 };
+          if (horiz) trace.error_x = errObj; else trace.error_y = errObj;
+        }
+        data.push(trace);
       });
+      const allY = rows.map(r => Number(r[map.y])).filter(Number.isFinite);
+      if (allY.length) {
+        summaryHtml = `<span class="stat-pill">n = <strong>${allY.length}</strong></span><span class="stat-pill">Mean = <strong>${S().mean(allY).toFixed(2)}</strong></span><span class="stat-pill">SD = <strong>${S().std(allY).toFixed(2)}</strong></span>`;
+        if (errMode !== 'none') summaryHtml += `<span class="stat-pill">Error = <strong>${errMode.toUpperCase()}</strong></span>`;
+      }
     } else if (chartId === 'boxviolin') {
       const groups = groupRows(rows, map.x);
       Object.entries(groups).forEach(([gName, gRows], idx) => {

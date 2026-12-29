@@ -22,10 +22,20 @@
     yLabel: '',
     palette: 'synapse',
     canvasMode: 'dark',
-    showLegend: true,
     showGrid: true,
     logX: false,
     logY: false,
+    // Math & Design options
+    regType: 'linear',
+    showEqOnChart: true,
+    errorBarMode: 'none',
+    aspect: 'auto',
+    legendPos: 'bottom',
+    fontSize: 12,
+    markerSize: 9,
+    opacity: 0.9,
+    showValues: false,
+    fillArea: false,
     // Chart-specific options
     showTrendline: true,
     smooth: true,
@@ -75,10 +85,22 @@
     $('#titleInput').value = state.title;
     $('#xLabelInput').value = state.xLabel;
     $('#yLabelInput').value = state.yLabel;
-    $('#legendToggle').checked = state.showLegend;
     $('#gridToggle').checked = state.showGrid;
     $('#logXToggle').checked = state.logX;
     $('#logYToggle').checked = state.logY;
+    $('#showValuesToggle').checked = state.showValues;
+    $('#regTypeSelect').value = state.regType;
+    $('#eqOnChartToggle').checked = state.showEqOnChart;
+    $('#errorBarSelect').value = state.errorBarMode;
+    $('#aspectSelect').value = state.aspect;
+    $('#legendPosSelect').value = state.legendPos;
+    $('#fontSizeInput').value = state.fontSize;
+    $('#fontSizeVal').textContent = state.fontSize;
+    $('#markerSizeInput').value = state.markerSize;
+    $('#markerSizeVal').textContent = state.markerSize;
+    $('#opacityInput').value = Math.round(state.opacity * 100);
+    $('#opacityVal').textContent = Math.round(state.opacity * 100);
+    $('#chartAspectBox').setAttribute('data-aspect', state.aspect);
     $('#themeToggleBtn').textContent = state.canvasMode === 'dark' ? 'Light Mode' : 'Dark Mode';
     $('#chartCard').classList.toggle('light-canvas', state.canvasMode === 'light');
   }
@@ -124,36 +146,46 @@
 
   function renderDynamicOptions() {
     const id = state.chartId;
-    const grp = $('#chartOptionsGroup');
-    let html = '';
+    const isScatter = id === 'scatter';
+    const isBar = id === 'bar';
+    $('#regField').classList.toggle('hidden', !isScatter);
+    $('#eqOnChartWrap').classList.toggle('hidden', !isScatter);
+    $('#errorBarField').classList.toggle('hidden', !isBar);
 
-    if (id === 'scatter') {
-      html = `<label class="toggle"><input type="checkbox" data-opt="showTrendline"${state.showTrendline ? ' checked' : ''}> Linear Trendline + R²</label>`;
-    } else if (id === 'line') {
-      html = `<label class="toggle"><input type="checkbox" data-opt="smooth"${state.smooth ? ' checked' : ''}> Smooth Spline Curve</label>`;
-    } else if (id === 'pie') {
-      html = `<label class="toggle"><input type="checkbox" data-opt="donut"${state.donut ? ' checked' : ''}> Donut Style</label>`;
-    } else if (id === 'bar') {
-      html = `<div class="toggle-grid">
-        <label class="toggle"><input type="checkbox" data-opt="horizontal"${state.horizontal ? ' checked' : ''}> Horizontal</label>
-        <label class="toggle"><input type="checkbox" data-opt="stacked"${state.stacked ? ' checked' : ''}> Stacked</label>
-      </div>`;
-    } else if (id === 'boxviolin') {
-      html = `<label class="toggle"><input type="checkbox" data-opt="violinMode"${state.violinMode ? ' checked' : ''}> Violin Density Mode</label>`;
-    } else if (id === 'histkde') {
-      html = `<div class="field"><label>Bins: <strong>${state.bins}</strong></label>
+    let mathHtml = '';
+    if (id === 'histkde') {
+      mathHtml = `<div class="field"><label>Histogram Bins: <strong>${state.bins}</strong></label>
         <input type="range" min="4" max="36" step="1" value="${state.bins}" data-range="bins"></div>`;
     } else if (id === 'volcano') {
-      html = `<div class="field"><label>|log₂FC| Cutoff: <strong>${state.fcThreshold}</strong></label>
+      mathHtml = `<div class="field"><label>|log₂FC| Cutoff: <strong>${state.fcThreshold}</strong></label>
         <input type="range" min="0.2" max="3.0" step="0.1" value="${state.fcThreshold}" data-range="fcThreshold"></div>
         <div class="field"><label>p-value Cutoff: <strong>${state.pThreshold}</strong></label>
         <input type="range" min="0.001" max="0.1" step="0.001" value="${state.pThreshold}" data-range="pThreshold"></div>`;
+    } else if (id === 'boxviolin') {
+      mathHtml = `<label class="toggle"><input type="checkbox" data-opt="violinMode"${state.violinMode ? ' checked' : ''}> Violin Density Mode</label>`;
     } else if (id === 'dimred') {
-      html = `<label class="toggle"><input type="checkbox" data-opt="pca3d"${state.pca3d ? ' checked' : ''}> 3D PCA Scatter</label>`;
+      mathHtml = `<label class="toggle"><input type="checkbox" data-opt="pca3d"${state.pca3d ? ' checked' : ''}> 3D PCA Scatter</label>`;
     }
+    if (!isScatter && !isBar && !mathHtml) {
+      mathHtml = `<p class="muted-mono">No extra math parameters for ${esc(R.getChart(id).name)}.</p>`;
+    }
+    $('#dynamicOptions').innerHTML = mathHtml;
 
-    grp.classList.toggle('hidden', !html);
-    $('#dynamicOptions').innerHTML = html;
+    let styleHtml = '';
+    if (id === 'line') {
+      styleHtml = `<div class="toggle-grid">
+        <label class="toggle"><input type="checkbox" data-opt="smooth"${state.smooth ? ' checked' : ''}> Smooth Curve</label>
+        <label class="toggle"><input type="checkbox" data-opt="fillArea"${state.fillArea ? ' checked' : ''}> Fill Area</label>
+      </div>`;
+    } else if (id === 'pie') {
+      styleHtml = `<label class="toggle"><input type="checkbox" data-opt="donut"${state.donut ? ' checked' : ''}> Donut Style</label>`;
+    } else if (id === 'bar') {
+      styleHtml = `<div class="toggle-grid">
+        <label class="toggle"><input type="checkbox" data-opt="horizontal"${state.horizontal ? ' checked' : ''}> Horizontal</label>
+        <label class="toggle"><input type="checkbox" data-opt="stacked"${state.stacked ? ' checked' : ''}> Stacked</label>
+      </div>`;
+    }
+    $('#styleOptions').innerHTML = styleHtml;
   }
 
   function renderTable() {
@@ -202,6 +234,9 @@
         displaylogo: false,
         modeBarButtonsToRemove: ['sendDataToCloud']
       });
+      requestAnimationFrame(() => {
+        try { window.Plotly.Plots.resize(container); } catch (_) {}
+      });
     }
 
     $('#statSummary').innerHTML = summaryHtml;
@@ -248,10 +283,50 @@
   $('#xLabelInput').addEventListener('input', e => { state.xLabel = e.target.value; renderChart(); });
   $('#yLabelInput').addEventListener('input', e => { state.yLabel = e.target.value; renderChart(); });
   $('#paletteSelect').addEventListener('change', e => { state.palette = e.target.value; renderChart(); });
-  $('#legendToggle').addEventListener('change', e => { state.showLegend = e.target.checked; renderChart(); });
   $('#gridToggle').addEventListener('change', e => { state.showGrid = e.target.checked; renderChart(); });
   $('#logXToggle').addEventListener('change', e => { state.logX = e.target.checked; renderChart(); });
   $('#logYToggle').addEventListener('change', e => { state.logY = e.target.checked; renderChart(); });
+  $('#showValuesToggle').addEventListener('change', e => { state.showValues = e.target.checked; renderChart(); });
+  $('#regTypeSelect').addEventListener('change', e => { state.regType = e.target.value; renderChart(); });
+  $('#eqOnChartToggle').addEventListener('change', e => { state.showEqOnChart = e.target.checked; renderChart(); });
+  $('#errorBarSelect').addEventListener('change', e => { state.errorBarMode = e.target.value; renderChart(); });
+  $('#legendPosSelect').addEventListener('change', e => { state.legendPos = e.target.value; renderChart(); });
+  $('#aspectSelect').addEventListener('change', e => {
+    state.aspect = e.target.value;
+    $('#chartAspectBox').setAttribute('data-aspect', state.aspect);
+    if (window.Plotly && R.getChart(state.chartId).engine === 'plotly') {
+      requestAnimationFrame(() => { try { window.Plotly.Plots.resize($('#chartCanvas')); } catch (_) {} });
+    }
+  });
+  $('#fontSizeInput').addEventListener('input', e => {
+    state.fontSize = Number(e.target.value);
+    $('#fontSizeVal').textContent = e.target.value;
+    renderChart();
+  });
+  $('#markerSizeInput').addEventListener('input', e => {
+    state.markerSize = Number(e.target.value);
+    $('#markerSizeVal').textContent = e.target.value;
+    renderChart();
+  });
+  $('#opacityInput').addEventListener('input', e => {
+    state.opacity = Number(e.target.value) / 100;
+    $('#opacityVal').textContent = e.target.value;
+    renderChart();
+  });
+  $('#styleOptions').addEventListener('change', e => {
+    const chk = e.target.closest('input[data-opt]');
+    if (chk) { state[chk.dataset.opt] = chk.checked; renderChart(); }
+  });
+  $('#exportCsvSideBtn').addEventListener('click', () => Exporter.exportCSV(state.dataset, state.title));
+
+  // Right Inspector Sub-Tabs
+  document.querySelectorAll('.inspector-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.tab;
+      document.querySelectorAll('.inspector-tab').forEach(t => t.classList.toggle('active', t === tab));
+      document.querySelectorAll('.inspector-pane').forEach(p => p.classList.toggle('active', p.dataset.pane === target));
+    });
+  });
 
   $('#mappingControls').addEventListener('change', e => {
     const sel = e.target.closest('select[data-map]');

@@ -291,5 +291,126 @@ window.SynapseViz.Stats = (() => {
     return { scores, variance, validMask };
   }
 
-  return { mean, std, sem, median, linearRegression, kde, normInv, kaplanMeier, logRank2Group, clusterOrder, computePCA };
+  function fitRegression(xs, ys, type = 'linear') {
+    const pairs = [];
+    for (let i = 0; i < Math.min(xs.length, ys.length); i++) {
+      const x = Number(xs[i]), y = Number(ys[i]);
+      if (Number.isFinite(x) && Number.isFinite(y)) pairs.push([x, y]);
+    }
+    if (pairs.length < 2 || type === 'none') return null;
+
+    const minX = Math.min(...pairs.map(p => p[0]));
+    const maxX = Math.max(...pairs.map(p => p[0]));
+    const evalStats = (fn, eq) => {
+      const my = mean(pairs.map(p => p[1]));
+      let ssRes = 0, ssTot = 0;
+      for (const [x, y] of pairs) {
+        const pred = fn(x);
+        if (!Number.isFinite(pred)) return null;
+        ssRes += (y - pred) ** 2;
+        ssTot += (y - my) ** 2;
+      }
+      const r2 = ssTot === 0 ? 1 : 1 - ssRes / ssTot;
+      const rmse = Math.sqrt(ssRes / pairs.length);
+      const steps = 60;
+      const lineX = [], lineY = [];
+      for (let i = 0; i <= steps; i++) {
+        const xi = minX + ((maxX - minX) * i) / steps;
+        const yi = fn(xi);
+        if (Number.isFinite(yi)) { lineX.push(xi); lineY.push(yi); }
+      }
+      return { type, r2, rmse, eq, lineX, lineY };
+    };
+
+    if (type === 'linear') {
+      const reg = linearRegression(xs, ys);
+      if (!reg) return null;
+      return evalStats(x => reg.slope * x + reg.intercept, `y = ${reg.slope.toFixed(3)}x ${reg.intercept >= 0 ? '+' : '−'} ${Math.abs(reg.intercept).toFixed(3)}`);
+    }
+
+    if (type === 'poly2' || type === 'poly3') {
+      const deg = type === 'poly2' ? 2 : 3;
+      if (pairs.length <= deg) return null;
+      const m = deg + 1;
+      const A = Array.from({ length: m }, () => Array(m).fill(0));
+      const b = Array(m).fill(0);
+      for (const [x, y] of pairs) {
+        for (let r = 0; r < m; r++) {
+          b[r] += y * Math.pow(x, r);
+          for (let c = 0; c < m; c++) A[r][c] += Math.pow(x, r + c);
+        }
+      }
+      const coef = solveLinearSystem(A, b);
+      if (!coef) return null;
+      const fn = x => coef.reduce((s, c, p) => s + c * Math.pow(x, p), 0);
+      const fmt = (c, p) => {
+        const sgn = c >= 0 ? '+' : '−';
+        const val = Math.abs(c).toFixed(3);
+        return p === 0 ? `${sgn} ${val}` : p === 1 ? `${sgn} ${val}x` : `${sgn} ${val}x^${p}`;
+      };
+      const eqParts = coef.map((c, p) => fmt(c, p)).reverse();
+      return evalStats(fn, `y = ${eqParts.join(' ').replace(/^\+\s*/, '')}`);
+    }
+
+    if (type === 'exp') {
+      const pos = pairs.filter(p => p[1] > 0);
+      if (pos.length < 2) return null;
+      const lin = linearRegression(pos.map(p => p[0]), pos.map(p => Math.log(p[1])));
+      if (!lin) return null;
+      const a = Math.exp(lin.intercept), b = lin.slope;
+      return evalStats(x => a * Math.exp(b * x), `y = ${a.toFixed(3)}·e^(${b.toFixed(3)}x)`);
+    }
+
+    if (type === 'log') {
+      const pos = pairs.filter(p => p[0] > 0);
+      if (pos.length < 2) return null;
+      const lin = linearRegression(pos.map(p => Math.log(p[0])), pos.map(p => p[1]));
+      if (!lin) return null;
+      const a = lin.slope, b = lin.intercept;
+      return evalStats(x => x > 0 ? a * Math.log(x) + b : NaN, `y = ${a.toFixed(3)}·ln(x) ${b >= 0 ? '+' : '−'} ${Math.abs(b).toFixed(3)}`);
+    }
+
+    if (type === 'power') {
+      const pos = pairs.filter(p => p[0] > 0 && p[1] > 0);
+      if (pos.length < 2) return null;
+      const lin = linearRegression(pos.map(p => Math.log(p[0])), pos.map(p => Math.log(p[1])));
+      if (!lin) return null;
+      const a = Math.exp(lin.intercept), b = lin.slope;
+      return evalStats(x => x > 0 ? a * Math.pow(x, b) : NaN, `y = ${a.toFixed(3)}·x^(${b.toFixed(3)})`);
+    }
+
+    return null;
+  }
+
+  function solveLinearSystem(A, b) {
+    const n = b.length;
+    const M = A.map((row, i) => row.concat([b[i]]));
+    for (let i = 0; i < n; i++) {
+      let maxRow = i;
+      for (let k = i + 1; k < n; k++) {
+        if (Math.abs(M[k][i]) > Math.abs(M[maxRow][i])) maxRow = k;
+      }
+      [M[i], M[maxRow]] = [M[maxRow], M[i]];
+      if (Math.abs(M[i][i]) < 1e-12) return null;
+      const piv = M[i][i];
+      for (let j = i; j <= n; j++) M[i][j] /= piv;
+      for (let k = 0; k < n; k++) {
+        if (k === i) continue;
+        const factor = M[k][i];
+        for (let j = i; j <= n; j++) M[k][j] -= factor * M[i][j];
+      }
+    }
+    return M.map(row => row[n]);
+  }
+
+  function errorValue(values, mode = 'none') {
+    const a = numOnly(values);
+    if (a.length < 2 || mode === 'none') return 0;
+    if (mode === 'sd') return std(a);
+    if (mode === 'sem') return sem(a);
+    if (mode === 'ci95') return 1.96 * sem(a);
+    return 0;
+  }
+
+  return { mean, std, sem, median, linearRegression, fitRegression, errorValue, kde, normInv, kaplanMeier, logRank2Group, clusterOrder, computePCA };
 })();

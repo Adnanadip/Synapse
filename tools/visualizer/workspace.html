@@ -83,30 +83,67 @@
                 <div id="statSummary" class="stat-summary"></div>
             </div>
             <div class="chart-card" id="chartCard">
-                <div id="chartCanvas" class="chart-canvas"></div>
+                <div class="chart-aspect-box" id="chartAspectBox" data-aspect="auto">
+                    <div id="chartCanvas" class="chart-canvas"></div>
+                </div>
             </div>
         </section>
 
-        <!-- RIGHT PANEL: AXIS MAPPING, OPTIONS & EXPORT -->
+        <!-- RIGHT PANEL: ORGANIZED TABBED INSPECTOR -->
         <aside class="studio-panel panel-controls" aria-label="Chart customization">
             <div class="panel-header">
                 <h3>Customize</h3>
                 <button id="swapAxesBtn" class="btn btn-sm btn-ghost" type="button" title="Swap X and Y axes">Swap X↔Y</button>
             </div>
 
+            <div class="inspector-tabs" role="tablist">
+                <button class="inspector-tab active" data-tab="axes" type="button">Axes</button>
+                <button class="inspector-tab" data-tab="math" type="button">Math</button>
+                <button class="inspector-tab" data-tab="design" type="button">Design</button>
+                <button class="inspector-tab" data-tab="export" type="button">Export</button>
+            </div>
+
             <div class="panel-body">
-                <section class="ctrl-group">
-                    <h4>Axes &amp; Mapping</h4>
+                <!-- AXES TAB -->
+                <div class="inspector-pane active" data-pane="axes">
                     <div id="mappingControls"></div>
-                </section>
+                    <div class="toggle-grid">
+                        <label class="toggle"><input id="logXToggle" type="checkbox"> Log X Scale</label>
+                        <label class="toggle"><input id="logYToggle" type="checkbox"> Log Y Scale</label>
+                    </div>
+                </div>
 
-                <section class="ctrl-group" id="chartOptionsGroup">
-                    <h4>Chart Options</h4>
+                <!-- MATH TAB -->
+                <div class="inspector-pane" data-pane="math">
+                    <div class="field" id="regField">
+                        <label for="regTypeSelect">Regression / Trendline</label>
+                        <select id="regTypeSelect">
+                            <option value="none">None</option>
+                            <option value="linear" selected>Linear (y = mx + b)</option>
+                            <option value="poly2">Polynomial (Degree 2)</option>
+                            <option value="poly3">Polynomial (Degree 3)</option>
+                            <option value="exp">Exponential (a·eᵇˣ)</option>
+                            <option value="log">Logarithmic (a·ln x + b)</option>
+                            <option value="power">Power (a·xᵇ)</option>
+                        </select>
+                    </div>
+                    <label class="toggle" id="eqOnChartWrap"><input id="eqOnChartToggle" type="checkbox" checked> Show Equation &amp; R² on Chart</label>
+
+                    <div class="field" id="errorBarField">
+                        <label for="errorBarSelect">Error Bars (grouped X)</label>
+                        <select id="errorBarSelect">
+                            <option value="none">None</option>
+                            <option value="sd">Standard Deviation (SD)</option>
+                            <option value="sem">Standard Error (SEM)</option>
+                            <option value="ci95">95% Confidence Interval</option>
+                        </select>
+                    </div>
+
                     <div id="dynamicOptions"></div>
-                </section>
+                </div>
 
-                <section class="ctrl-group">
-                    <h4>Labels &amp; Style</h4>
+                <!-- DESIGN TAB -->
+                <div class="inspector-pane" data-pane="design">
                     <div class="field">
                         <label for="titleInput">Chart Title</label>
                         <input id="titleInput" type="text" placeholder="Enter title...">
@@ -125,16 +162,50 @@
                         <label for="paletteSelect">Color Palette</label>
                         <select id="paletteSelect"></select>
                     </div>
-                    <div class="toggle-grid">
-                        <label class="toggle"><input id="legendToggle" type="checkbox" checked> Legend</label>
-                        <label class="toggle"><input id="gridToggle" type="checkbox" checked> Grid</label>
-                        <label class="toggle"><input id="logXToggle" type="checkbox"> Log X</label>
-                        <label class="toggle"><input id="logYToggle" type="checkbox"> Log Y</label>
+                    <div class="field-row">
+                        <div class="field">
+                            <label for="aspectSelect">Size / Aspect</label>
+                            <select id="aspectSelect">
+                                <option value="auto" selected>Auto Fit</option>
+                                <option value="16:9">Wide (16:9)</option>
+                                <option value="4:3">Paper (4:3)</option>
+                                <option value="1:1">Square (1:1)</option>
+                                <option value="3:4">Tall (3:4)</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="legendPosSelect">Legend</label>
+                            <select id="legendPosSelect">
+                                <option value="bottom" selected>Bottom</option>
+                                <option value="top">Top</option>
+                                <option value="right">Right</option>
+                                <option value="none">Hidden</option>
+                            </select>
+                        </div>
                     </div>
-                </section>
+                    <div class="field-row">
+                        <div class="field">
+                            <label for="fontSizeInput">Font Size: <strong id="fontSizeVal">12</strong>px</label>
+                            <input id="fontSizeInput" type="range" min="10" max="18" step="1" value="12">
+                        </div>
+                        <div class="field">
+                            <label for="markerSizeInput">Size: <strong id="markerSizeVal">9</strong></label>
+                            <input id="markerSizeInput" type="range" min="4" max="20" step="1" value="9">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="opacityInput">Opacity: <strong id="opacityVal">90</strong>%</label>
+                        <input id="opacityInput" type="range" min="20" max="100" step="5" value="90">
+                    </div>
+                    <div class="toggle-grid">
+                        <label class="toggle"><input id="gridToggle" type="checkbox" checked> Show Grid</label>
+                        <label class="toggle"><input id="showValuesToggle" type="checkbox"> Data Labels</label>
+                    </div>
+                    <div id="styleOptions"></div>
+                </div>
 
-                <section class="ctrl-group">
-                    <h4>Export Publication Figure</h4>
+                <!-- EXPORT TAB -->
+                <div class="inspector-pane" data-pane="export">
                     <div class="field-row">
                         <div class="field">
                             <label for="exportFormat">Format</label>
@@ -154,7 +225,9 @@
                         </div>
                     </div>
                     <button id="exportBtn" class="btn btn-primary full-width" type="button">Download Figure</button>
-                </section>
+                    <button id="exportCsvSideBtn" class="btn btn-ghost full-width" type="button">Download Table as CSV</button>
+                    <p class="muted-mono">Tip: Switch to Light Mode in the top bar before exporting for white-background BUET lab reports and IEEE papers.</p>
+                </div>
             </div>
         </aside>
 
