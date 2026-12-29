@@ -206,14 +206,17 @@
     $('#dataTableWrap').innerHTML = `<table class="data-table">${thead}${tbody}</table>${note}`;
   }
 
+  let isPlotlyMounted = false;
+
   function renderChart() {
     const container = $('#chartCanvas');
     const meta = R.getChart(state.chartId);
     let summaryHtml = '';
 
     if (meta.engine === 'svg') {
-      if (window.Plotly) {
+      if (isPlotlyMounted && window.Plotly) {
         try { window.Plotly.purge(container); } catch (_) {}
+        isPlotlyMounted = false;
       }
       let res = { summaryHtml: '' };
       if (state.chartId === 'seqlogo') res = Custom.renderSequenceLogo(container, state);
@@ -224,16 +227,23 @@
     } else {
       if (!window.Plotly) {
         container.innerHTML = '<div class="empty-chart">Chart library (Plotly.js) is loading or offline. Please check your internet connection and refresh.</div>';
+        isPlotlyMounted = false;
         return;
       }
-      container.innerHTML = '';
       const built = Builders.build(state.chartId, state);
       summaryHtml = built.summaryHtml || '';
-      window.Plotly.react(container, built.data, built.layout, {
+      const plotConfig = {
         responsive: true,
         displaylogo: false,
         modeBarButtonsToRemove: ['sendDataToCloud']
-      });
+      };
+      if (!isPlotlyMounted || !container.querySelector('.plot-container')) {
+        container.innerHTML = '';
+        window.Plotly.newPlot(container, built.data, built.layout, plotConfig);
+        isPlotlyMounted = true;
+      } else {
+        window.Plotly.react(container, built.data, built.layout, plotConfig);
+      }
       requestAnimationFrame(() => {
         try { window.Plotly.Plots.resize(container); } catch (_) {}
       });
@@ -417,6 +427,9 @@
     if (!parsed.columns.length || !parsed.rows.length) return showError('Could not detect columns/rows.');
     state.dataset = parsed;
     state.map = Data.autoMap(state.chartId, state.dataset);
+    state.xLabel = state.map.x || '';
+    state.yLabel = state.map.y || '';
+    syncInputsFromState();
     renderAll();
   });
 
