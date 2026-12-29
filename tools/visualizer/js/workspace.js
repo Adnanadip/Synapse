@@ -1,0 +1,385 @@
+/* Synapse Data Visualizer Studio Controller */
+(() => {
+  const R = window.VIZ_REGISTRY;
+  const Data = window.SynapseViz.Data;
+  const Themes = window.SynapseViz.THEMES;
+  const Builders = window.SynapseViz.Builders;
+  const Custom = window.SynapseViz.CustomCharts;
+  const Exporter = window.SynapseViz.Exporter;
+
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  const params = new URLSearchParams(window.location.search);
+  const initialChart = R.getChart(params.get('chart') || 'scatter').id;
+
+  const state = {
+    chartId: initialChart,
+    dataset: { columns: [], rows: [] },
+    map: {},
+    title: '',
+    xLabel: '',
+    yLabel: '',
+    palette: 'synapse',
+    canvasMode: 'dark',
+    showLegend: true,
+    showGrid: true,
+    logX: false,
+    logY: false,
+    // Chart-specific options
+    showTrendline: true,
+    smooth: true,
+    donut: true,
+    horizontal: false,
+    stacked: false,
+    violinMode: false,
+    bins: 12,
+    fcThreshold: 1.0,
+    pThreshold: 0.05,
+    pca3d: false
+  };
+
+  function showError(msg) {
+    const el = $('#dataError');
+    if (!msg) { el.classList.add('hidden'); el.textContent = ''; return; }
+    el.textContent = msg;
+    el.classList.remove('hidden');
+  }
+
+  function populateSelects() {
+    $('#chartSelect').innerHTML = R.categories.map(cat => {
+      const opts = R.charts.filter(c => c.cat === cat.id)
+        .map(c => `<option value="${c.id}"${c.id === state.chartId ? ' selected' : ''}>${esc(c.name)}</option>`).join('');
+      return `<optgroup label="${esc(cat.name)}">${opts}</optgroup>`;
+    }).join('');
+
+    $('#paletteSelect').innerHTML = Object.entries(Themes.palettes)
+      .map(([k, p]) => `<option value="${k}"${k === state.palette ? ' selected' : ''}>${esc(p.name)}</option>`).join('');
+  }
+
+  function loadSample(chartId) {
+    const sample = Data.getSample(chartId);
+    state.dataset = { columns: sample.columns, rows: sample.rows };
+    state.title = sample.title || R.getChart(chartId).name;
+    state.xLabel = sample.xLabel || '';
+    state.yLabel = sample.yLabel || '';
+    state.map = Data.autoMap(chartId, state.dataset);
+    syncInputsFromState();
+    renderAll();
+  }
+
+  function syncInputsFromState() {
+    const meta = R.getChart(state.chartId);
+    $('#chartCellBadge').textContent = meta.cell;
+    $('#chartNameHeading').textContent = meta.name;
+    $('#titleInput').value = state.title;
+    $('#xLabelInput').value = state.xLabel;
+    $('#yLabelInput').value = state.yLabel;
+    $('#legendToggle').checked = state.showLegend;
+    $('#gridToggle').checked = state.showGrid;
+    $('#logXToggle').checked = state.logX;
+    $('#logYToggle').checked = state.logY;
+    $('#themeToggleBtn').textContent = state.canvasMode === 'dark' ? 'Light Mode' : 'Dark Mode';
+    $('#chartCard').classList.toggle('light-canvas', state.canvasMode === 'light');
+  }
+
+  function renderMappingControls() {
+    const cols = state.dataset.columns;
+    const mkSelect = (key, label, allowNone = true) => {
+      const noneOpt = allowNone ? '<option value="">— None —</option>' : '';
+      const opts = cols.map(c => `<option value="${esc(c)}"${state.map[key] === c ? ' selected' : ''}>${esc(c)}</option>`).join('');
+      return `<div class="field"><label>${label}</label><select data-map="${key}">${noneOpt}${opts}</select></div>`;
+    };
+
+    const id = state.chartId;
+    let html = '';
+    if (['seqlogo', 'phylo', 'parcoords', 'heatdendro', 'confusion', 'dimred'].includes(id)) {
+      html = `<p class="muted-mono">Columns are auto-detected for ${esc(R.getChart(id).name)}. Edit the table or upload a file to update.</p>`;
+    } else if (id === 'volcano') {
+      html = mkSelect('label', 'Gene / Label', true) + mkSelect('x', 'log₂ Fold Change', false) + mkSelect('y', 'p-value', false);
+    } else if (id === 'km') {
+      html = mkSelect('x', 'Time', false) + mkSelect('y', 'Event (1=event, 0=censor)', false) + mkSelect('color', 'Group / Arm', true);
+    } else if (id === 'manhattan') {
+      html = mkSelect('label', 'SNP ID', true) + mkSelect('color', 'Chromosome', false) + mkSelect('x', 'Position', false) + mkSelect('y', 'p-value', false);
+    } else if (id === 'sankey' || id === 'network') {
+      html = mkSelect('x', 'Source', false) + mkSelect('color', 'Target', false) + mkSelect('y', 'Weight / Value', true);
+    } else if (id === 'gantt') {
+      html = mkSelect('label', 'Task', false) + mkSelect('x', 'Start Date', false) + mkSelect('y', 'End Date', false) + mkSelect('color', 'Phase / Group', true);
+    } else if (id === 'histkde' || id === 'qq') {
+      html = mkSelect('y', 'Value Column', false);
+    } else if (id === 'bubble') {
+      html = mkSelect('x', 'X-Axis', false) + mkSelect('y', 'Y-Axis', false) + mkSelect('size', 'Bubble Size', false) + mkSelect('color', 'Color / Group', true);
+    } else if (id === 'multiaxis') {
+      html = mkSelect('x', 'X-Axis', false) + mkSelect('y', 'Primary Y (Left)', false) + mkSelect('y2', 'Secondary Y (Right)', false);
+    } else if (id === 'pie') {
+      html = mkSelect('x', 'Category', false) + mkSelect('y', 'Value', false);
+    } else if (id === 'wordcloud') {
+      html = mkSelect('x', 'Term', false) + mkSelect('y', 'Count / Weight', false);
+    } else {
+      html = mkSelect('x', 'X-Axis', false) + mkSelect('y', 'Y-Axis', false) + mkSelect('color', 'Group / Color', true);
+    }
+
+    $('#mappingControls').innerHTML = html;
+  }
+
+  function renderDynamicOptions() {
+    const id = state.chartId;
+    const grp = $('#chartOptionsGroup');
+    let html = '';
+
+    if (id === 'scatter') {
+      html = `<label class="toggle"><input type="checkbox" data-opt="showTrendline"${state.showTrendline ? ' checked' : ''}> Linear Trendline + R²</label>`;
+    } else if (id === 'line') {
+      html = `<label class="toggle"><input type="checkbox" data-opt="smooth"${state.smooth ? ' checked' : ''}> Smooth Spline Curve</label>`;
+    } else if (id === 'pie') {
+      html = `<label class="toggle"><input type="checkbox" data-opt="donut"${state.donut ? ' checked' : ''}> Donut Style</label>`;
+    } else if (id === 'bar') {
+      html = `<div class="toggle-grid">
+        <label class="toggle"><input type="checkbox" data-opt="horizontal"${state.horizontal ? ' checked' : ''}> Horizontal</label>
+        <label class="toggle"><input type="checkbox" data-opt="stacked"${state.stacked ? ' checked' : ''}> Stacked</label>
+      </div>`;
+    } else if (id === 'boxviolin') {
+      html = `<label class="toggle"><input type="checkbox" data-opt="violinMode"${state.violinMode ? ' checked' : ''}> Violin Density Mode</label>`;
+    } else if (id === 'histkde') {
+      html = `<div class="field"><label>Bins: <strong>${state.bins}</strong></label>
+        <input type="range" min="4" max="36" step="1" value="${state.bins}" data-range="bins"></div>`;
+    } else if (id === 'volcano') {
+      html = `<div class="field"><label>|log₂FC| Cutoff: <strong>${state.fcThreshold}</strong></label>
+        <input type="range" min="0.2" max="3.0" step="0.1" value="${state.fcThreshold}" data-range="fcThreshold"></div>
+        <div class="field"><label>p-value Cutoff: <strong>${state.pThreshold}</strong></label>
+        <input type="range" min="0.001" max="0.1" step="0.001" value="${state.pThreshold}" data-range="pThreshold"></div>`;
+    } else if (id === 'dimred') {
+      html = `<label class="toggle"><input type="checkbox" data-opt="pca3d"${state.pca3d ? ' checked' : ''}> 3D PCA Scatter</label>`;
+    }
+
+    grp.classList.toggle('hidden', !html);
+    $('#dynamicOptions').innerHTML = html;
+  }
+
+  function renderTable() {
+    const { columns, rows } = state.dataset;
+    $('#rowStats').textContent = `${rows.length} rows × ${columns.length} cols`;
+    if (!columns.length) {
+      $('#dataTableWrap').innerHTML = '<div class="empty-chart">No data loaded.</div>';
+      return;
+    }
+
+    const maxRender = Math.min(rows.length, 60);
+    const thead = `<thead><tr>${columns.map(c => `<th>${esc(c)}</th>`).join('')}<th></th></tr></thead>`;
+    const tbody = `<tbody>${rows.slice(0, maxRender).map((r, ri) =>
+      `<tr>${columns.map(c => `<td><input type="text" data-r="${ri}" data-c="${esc(c)}" value="${esc(r[c])}"></td>`).join('')}
+       <td><button class="del-row-btn" data-del="${ri}" title="Remove row">×</button></td></tr>`
+    ).join('')}</tbody>`;
+    const note = rows.length > maxRender ? `<p class="muted-mono" style="padding:.4rem .5rem">Showing first ${maxRender} of ${rows.length} rows (all rows are plotted).</p>` : '';
+    $('#dataTableWrap').innerHTML = `<table class="data-table">${thead}${tbody}</table>${note}`;
+  }
+
+  function renderChart() {
+    const container = $('#chartCanvas');
+    const meta = R.getChart(state.chartId);
+    let summaryHtml = '';
+
+    if (meta.engine === 'svg') {
+      if (window.Plotly) {
+        try { window.Plotly.purge(container); } catch (_) {}
+      }
+      let res = { summaryHtml: '' };
+      if (state.chartId === 'seqlogo') res = Custom.renderSequenceLogo(container, state);
+      else if (state.chartId === 'phylo') res = Custom.renderPhyloTree(container, state);
+      else if (state.chartId === 'network') res = Custom.renderNetwork(container, state);
+      else if (state.chartId === 'wordcloud') res = Custom.renderWordCloud(container, state);
+      summaryHtml = res.summaryHtml || '';
+    } else {
+      if (!window.Plotly) {
+        container.innerHTML = '<div class="empty-chart">Chart library (Plotly.js) is loading or offline. Please check your internet connection and refresh.</div>';
+        return;
+      }
+      container.innerHTML = '';
+      const built = Builders.build(state.chartId, state);
+      summaryHtml = built.summaryHtml || '';
+      window.Plotly.react(container, built.data, built.layout, {
+        responsive: true,
+        displaylogo: false,
+        modeBarButtonsToRemove: ['sendDataToCloud']
+      });
+    }
+
+    $('#statSummary').innerHTML = summaryHtml;
+  }
+
+  function renderAll() {
+    renderMappingControls();
+    renderDynamicOptions();
+    renderTable();
+    renderChart();
+  }
+
+  // Event bindings
+  $('#chartSelect').addEventListener('change', e => {
+    state.chartId = e.target.value;
+    const url = new URL(window.location);
+    url.searchParams.set('chart', state.chartId);
+    window.history.replaceState({}, '', url);
+    loadSample(state.chartId);
+  });
+
+  $('#sampleBtn').addEventListener('click', () => { showError(''); loadSample(state.chartId); });
+  $('#downloadCsvBtn').addEventListener('click', () => Exporter.exportCSV(state.dataset, state.title));
+
+  $('#themeToggleBtn').addEventListener('click', () => {
+    state.canvasMode = state.canvasMode === 'dark' ? 'light' : 'dark';
+    syncInputsFromState();
+    renderChart();
+  });
+
+  $('#swapAxesBtn').addEventListener('click', () => {
+    const tmp = state.map.x;
+    state.map.x = state.map.y;
+    state.map.y = tmp;
+    const tmpL = state.xLabel;
+    state.xLabel = state.yLabel;
+    state.yLabel = tmpL;
+    syncInputsFromState();
+    renderMappingControls();
+    renderChart();
+  });
+
+  $('#titleInput').addEventListener('input', e => { state.title = e.target.value; renderChart(); });
+  $('#xLabelInput').addEventListener('input', e => { state.xLabel = e.target.value; renderChart(); });
+  $('#yLabelInput').addEventListener('input', e => { state.yLabel = e.target.value; renderChart(); });
+  $('#paletteSelect').addEventListener('change', e => { state.palette = e.target.value; renderChart(); });
+  $('#legendToggle').addEventListener('change', e => { state.showLegend = e.target.checked; renderChart(); });
+  $('#gridToggle').addEventListener('change', e => { state.showGrid = e.target.checked; renderChart(); });
+  $('#logXToggle').addEventListener('change', e => { state.logX = e.target.checked; renderChart(); });
+  $('#logYToggle').addEventListener('change', e => { state.logY = e.target.checked; renderChart(); });
+
+  $('#mappingControls').addEventListener('change', e => {
+    const sel = e.target.closest('select[data-map]');
+    if (!sel) return;
+    state.map[sel.dataset.map] = sel.value;
+    renderChart();
+  });
+
+  $('#dynamicOptions').addEventListener('change', e => {
+    const chk = e.target.closest('input[data-opt]');
+    if (chk) { state[chk.dataset.opt] = chk.checked; renderChart(); }
+  });
+  $('#dynamicOptions').addEventListener('input', e => {
+    const rng = e.target.closest('input[data-range]');
+    if (!rng) return;
+    state[rng.dataset.range] = Number(rng.value);
+    const label = rng.previousElementSibling.querySelector('strong');
+    if (label) label.textContent = rng.value;
+    renderChart();
+  });
+
+  $('#addRowBtn').addEventListener('click', () => {
+    if (!state.dataset.columns.length) return;
+    const row = {};
+    state.dataset.columns.forEach(c => { row[c] = ''; });
+    state.dataset.rows.push(row);
+    renderTable();
+    renderChart();
+  });
+
+  $('#dataTableWrap').addEventListener('change', e => {
+    const inp = e.target.closest('input[data-r]');
+    if (!inp) return;
+    const ri = Number(inp.dataset.r);
+    const col = inp.dataset.c;
+    const raw = inp.value.trim();
+    const num = Number(raw);
+    state.dataset.rows[ri][col] = (raw !== '' && Number.isFinite(num)) ? num : raw;
+    renderChart();
+  });
+
+  $('#dataTableWrap').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-del]');
+    if (!btn) return;
+    state.dataset.rows.splice(Number(btn.dataset.del), 1);
+    renderTable();
+    renderChart();
+  });
+
+  // File Drop & Browse
+  const dz = $('#dropZone');
+  const fi = $('#fileInput');
+  dz.addEventListener('click', () => fi.click());
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+  dz.addEventListener('drop', async e => {
+    e.preventDefault();
+    dz.classList.remove('dragover');
+    if (e.dataTransfer.files[0]) await handleFile(e.dataTransfer.files[0]);
+  });
+  fi.addEventListener('change', async () => {
+    if (fi.files[0]) await handleFile(fi.files[0]);
+    fi.value = '';
+  });
+
+  async function handleFile(file) {
+    try {
+      showError('');
+      const parsed = await Data.parseFile(file);
+      if (!parsed.columns.length || !parsed.rows.length) {
+        return showError('The uploaded file appears to be empty.');
+      }
+      state.dataset = parsed;
+      state.title = file.name.replace(/\.[^.]+$/, '');
+      state.map = Data.autoMap(state.chartId, state.dataset);
+      syncInputsFromState();
+      renderAll();
+    } catch (err) {
+      showError(err.message || 'Could not parse file.');
+    }
+  }
+
+  $('#parsePasteBtn').addEventListener('click', () => {
+    const raw = $('#pasteInput').value.trim();
+    if (!raw) return showError('Paste some tabular data first.');
+    showError('');
+    const parsed = raw.startsWith('>') ? Data.parseFASTA(raw) : Data.parseDelimited(raw);
+    if (!parsed.columns.length || !parsed.rows.length) return showError('Could not detect columns/rows.');
+    state.dataset = parsed;
+    state.map = Data.autoMap(state.chartId, state.dataset);
+    renderAll();
+  });
+
+  async function doExport(formatOverride) {
+    try {
+      showError('');
+      const meta = R.getChart(state.chartId);
+      const format = formatOverride || $('#exportFormat').value;
+      const dpi = Number($('#exportDpi').value) || 300;
+      await Exporter.exportChart($('#chartCanvas'), meta.engine, format, dpi, state.title, state.canvasMode);
+    } catch (err) {
+      showError(err.message || 'Export failed.');
+    }
+  }
+
+  $('#exportBtn').addEventListener('click', () => doExport());
+  $('#quickExportBtn').addEventListener('click', () => doExport('png'));
+
+  // Mobile Tab Switcher
+  document.querySelectorAll('.mobile-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.mobile-tab').forEach(t => t.classList.toggle('active', t === tab));
+      $('.studio-grid').setAttribute('data-active-panel', tab.dataset.panel);
+      if (tab.dataset.panel === 'stage' && window.Plotly && R.getChart(state.chartId).engine === 'plotly') {
+        setTimeout(() => { try { window.Plotly.Plots.resize($('#chartCanvas')); } catch (_) {} }, 60);
+      }
+    });
+  });
+
+  window.addEventListener('resize', () => {
+    if (window.Plotly && R.getChart(state.chartId).engine === 'plotly') {
+      try { window.Plotly.Plots.resize($('#chartCanvas')); } catch (_) {}
+    }
+  });
+
+  // Boot (wait briefly for deferred Plotly script if still loading)
+  populateSelects();
+  const boot = () => loadSample(state.chartId);
+  if (document.readyState === 'complete') boot();
+  else window.addEventListener('load', boot);
+})();
