@@ -17,15 +17,31 @@
 </head>
 <body class="studio-body">
 
-    <header class="studio-nav">
-        <div class="studio-nav-left">
-            <a href="./index.html" class="back-link">&larr; Charts</a>
-            <div class="chart-picker-wrap">
-                <select id="chartSelect" aria-label="Chart Type"></select>
-            </div>
+    <header class="app-topbar">
+        <div class="topbar-left">
+            <a href="../../index.html" class="brand-mark">
+                <img src="../../asset/logo/logo-full.svg" alt="Synapse">
+            </a>
+            <span class="crumb-sep">/</span>
+            <select id="chartSelect" class="topbar-chart-select" aria-label="Chart Type"></select>
         </div>
-        <div class="studio-nav-right">
-            <button type="button" class="theme-toggle" data-theme-toggle></button>
+
+        <nav class="topbar-nav" aria-label="Primary tools">
+            <a href="../../index.html" class="nav-pill">Overview</a>
+            <a href="./workspace.html?chart=scatter" class="nav-pill active">Data Visualizer</a>
+            <a href="../coverpage/index.html" class="nav-pill">Cover Page Gen</a>
+            <a href="./index.html" class="nav-pill">All Charts</a>
+        </nav>
+
+        <div class="topbar-right">
+            <div class="theme-segmented" role="group" aria-label="Theme">
+                <button type="button" class="theme-seg-btn" data-theme-choice="light" title="Light mode">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                </button>
+                <button type="button" class="theme-seg-btn" data-theme-choice="dark" title="Dark mode">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                </button>
+            </div>
             <button id="quickExportBtn" class="btn btn-sm btn-primary" type="button">Export PNG</button>
         </div>
     </header>
@@ -81,8 +97,15 @@
                     <span id="chartCellBadge" class="cell-badge">Neuron</span>
                     <h2 id="chartNameHeading">Scatter</h2>
                 </div>
-                <div id="statSummary" class="stat-summary"></div>
+                <div class="segmented quick-chart-switcher" id="quickChartSwitcher" aria-label="Quick chart switch">
+                    <button type="button" class="seg-btn" data-quick-chart="scatter">Scatter &amp; Fit</button>
+                    <button type="button" class="seg-btn" data-quick-chart="bar">Bar</button>
+                    <button type="button" class="seg-btn" data-quick-chart="line">Line</button>
+                    <button type="button" class="seg-btn" data-quick-chart="histkde">Histogram</button>
+                    <button type="button" class="seg-btn" data-quick-chart="boxviolin">Box</button>
+                </div>
             </div>
+            <div id="statSummary" class="stat-summary"></div>
             <div class="chart-card" id="chartCard">
                 <div class="chart-aspect-box" id="chartAspectBox" data-aspect="auto">
                     <div id="chartCanvas" class="chart-canvas"></div>

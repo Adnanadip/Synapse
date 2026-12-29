@@ -4,136 +4,224 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Synapse | BME Utility Workspace</title>
+    <title>Synapse — Biomedical Engineering Utilities</title>
 
     <link rel="icon" type="image/svg+xml" href="./asset/logo/logo-icon.svg">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./shared/css/theme.css">
     <link rel="stylesheet" href="./shared/css/layout.css">
+    <link rel="stylesheet" href="./shared/css/home.css">
     <script src="./shared/js/theme-toggle.js"></script>
 </head>
 
-<body class="page-shell">
+<body>
 
-    <nav class="top-nav">
-        <div class="brand">
-            <a href="./index.html" class="brand-link">
-                <img src="./asset/logo/logo-full.svg" alt="Synapse Logo" class="brand-logo">
+    <header class="app-topbar">
+        <div class="topbar-left">
+            <a href="./index.html" class="brand-mark">
+                <img src="./asset/logo/logo-full.svg" alt="Synapse">
             </a>
+            <span class="crumb-sep">/</span>
+            <span class="crumb-current">Workspace</span>
         </div>
-        <div class="nav-controls">
-            <div class="status-indicator">
-                <span class="accent-dot pulse"></span> SYS.ONLINE
-            </div>
-            <button type="button" class="theme-toggle" data-theme-toggle></button>
-        </div>
-    </nav>
 
-    <header class="workspace-header">
-        <h1>Synaptic Cleft</h1>
-        <p>Action Potential Hub</p>
-        <div class="search-container">
-            <input type="text" id="toolSearch" placeholder="Search utilities... (press /)" autocomplete="off">
+        <nav class="topbar-nav" aria-label="Primary tools">
+            <a href="./index.html" class="nav-pill active">Overview</a>
+            <a href="./tools/visualizer/workspace.html?chart=scatter" class="nav-pill">Data Visualizer</a>
+            <a href="./tools/coverpage/index.html" class="nav-pill">Cover Page Gen</a>
+            <a href="./tools/visualizer/index.html" class="nav-pill">All Charts</a>
+        </nav>
+
+        <div class="topbar-right">
+            <div class="theme-segmented" role="group" aria-label="Theme">
+                <button type="button" class="theme-seg-btn" data-theme-choice="light" title="Light mode">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                </button>
+                <button type="button" class="theme-seg-btn" data-theme-choice="dark" title="Dark mode">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                </button>
+            </div>
         </div>
     </header>
 
-    <main class="grid-container" id="toolGrid">
+    <main class="page-shell">
 
-        <a href="./tools/visualizer/index.html" class="utility-card" data-tags="graph plot chart signal csv excel statistics volcano pca">
-            <div class="card-header">
-                <div class="card-header-left">
-                    <span class="accent-dot cyan"></span>
-                    <span class="card-id">Dopamine-01</span>
-                </div>
-                <span class="status-badge ready">Ready</span>
+        <section class="home-header">
+            <div class="home-title-group">
+                <h1>Synapse</h1>
+                <p>Focused tools for biomedical engineering labs, reports, and coursework.</p>
             </div>
-            <h2>Data Visualizer</h2>
-            <p>Turn CSV, Excel, JSON, FASTA, or pasted tables into publication-ready charts in a few clicks.</p>
-        </a>
 
-        <a href="./tools/coverpage/index.html" class="utility-card" data-tags="front cover page generator buet assignment lab report">
-            <div class="card-header">
-                <div class="card-header-left">
-                    <span class="accent-dot green"></span>
-                    <span class="card-id">Epinephrine-10</span>
+            <div class="home-toolbar">
+                <div class="segmented" id="statusFilter" role="tablist" aria-label="Filter tools">
+                    <button type="button" class="seg-btn active" data-filter="all">All</button>
+                    <button type="button" class="seg-btn" data-filter="live">Live</button>
+                    <button type="button" class="seg-btn" data-filter="planned">Planned</button>
                 </div>
-                <span class="status-badge ready">Ready</span>
+                <div class="home-search-wrap">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input type="text" id="toolSearch" class="search-input" placeholder="Search tools..." autocomplete="off">
+                    <span class="kbd-hint">/</span>
+                </div>
             </div>
-            <h2>Cover Page Gen</h2>
-            <p>Front page generator for BUET lab reports and assignments.</p>
-        </a>
+        </section>
 
-        <a href="#" class="utility-card coming-soon" data-tags="pdf merge split sort remove pages">
-            <div class="card-header">
-                <div class="card-header-left">
-                    <span class="accent-dot coral"></span>
-                    <span class="card-id">Serotonin-03</span>
-                </div>
-                <span class="status-badge planned">Planned</span>
-            </div>
-            <h2>PDF Studio</h2>
-            <p>PDF merger, splitter, page sorter, and page remover tools.</p>
-        </a>
+        <section class="bento-grid" id="toolGrid">
 
-        <a href="#" class="utility-card coming-soon" data-tags="citation references bibtex apa mla">
-            <div class="card-header">
-                <div class="card-header-left">
-                    <span class="accent-dot amber"></span>
-                    <span class="card-id">ATP-02</span>
+            <!-- Primary Bento Tile: Data Visualizer -->
+            <article class="bento-card hero-tile span-8" data-status="live" data-tags="data visualizer graph plot chart scatter bar line regression volcano pca csv excel">
+                <div>
+                    <div class="tile-top">
+                        <span class="badge badge-live"><span class="badge-dot"></span>Live</span>
+                        <span class="tile-meta tabular">22 chart types</span>
+                    </div>
+                    <h2>Data Visualizer</h2>
+                    <p class="tile-desc">Drop CSV, Excel, JSON, FASTA, or pasted tables and get clean, publication-ready charts with regressions, error bars, and high-DPI export in seconds.</p>
+                    <div class="quick-pills">
+                        <a href="./tools/visualizer/workspace.html?chart=scatter" class="quick-pill">Scatter &amp; Fit</a>
+                        <a href="./tools/visualizer/workspace.html?chart=bar" class="quick-pill">Bar + Error Bars</a>
+                        <a href="./tools/visualizer/workspace.html?chart=line" class="quick-pill">Line / Signal</a>
+                        <a href="./tools/visualizer/workspace.html?chart=volcano" class="quick-pill">Volcano</a>
+                        <a href="./tools/visualizer/workspace.html?chart=dimred" class="quick-pill">PCA 2D/3D</a>
+                    </div>
+                    <div class="tile-actions">
+                        <a href="./tools/visualizer/workspace.html?chart=scatter" class="btn btn-primary">Open Studio &rarr;</a>
+                        <a href="./tools/visualizer/index.html" class="btn btn-outline">Browse 22 Charts</a>
+                    </div>
                 </div>
-                <span class="status-badge planned">Planned</span>
-            </div>
-            <h2>Citation Generator</h2>
-            <p>Automated citation generator for academic papers.</p>
-        </a>
 
-        <a href="#" class="utility-card coming-soon" data-tags="image to pdf convert">
-            <div class="card-header">
-                <div class="card-header-left">
-                    <span class="accent-dot green"></span>
-                    <span class="card-id">Norepinephrine-04</span>
+                <div class="mini-preview-box" aria-hidden="true">
+                    <div class="mini-preview-header">
+                        <strong>Tensile Curve</strong>
+                        <span class="badge badge-live tabular">R² = 0.994</span>
+                    </div>
+                    <svg class="mini-chart-svg" viewBox="0 0 280 155" fill="none">
+                        <line x1="28" y1="20" x2="266" y2="20" stroke="var(--border-tech)" stroke-width="1"/>
+                        <line x1="28" y1="54" x2="266" y2="54" stroke="var(--border-tech)" stroke-width="1"/>
+                        <line x1="28" y1="88" x2="266" y2="88" stroke="var(--border-tech)" stroke-width="1"/>
+                        <line x1="28" y1="122" x2="266" y2="122" stroke="var(--border-hover)" stroke-width="1.2"/>
+                        <line x1="28" y1="16" x2="28" y2="122" stroke="var(--border-hover)" stroke-width="1.2"/>
+                        <!-- Dashed trendline -->
+                        <line x1="34" y1="118" x2="258" y2="26" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4 4"/>
+                        <!-- Smooth data curve -->
+                        <path d="M34 118 C75 96, 118 82, 162 66 C204 51, 228 40, 258 24" stroke="#0284C7" stroke-width="2.2" stroke-linecap="round"/>
+                        <path d="M34 118 C75 96, 118 82, 162 66 C204 51, 228 40, 258 24 L258 122 L34 122 Z" fill="#0284C7" fill-opacity="0.08"/>
+                        <!-- Points -->
+                        <circle cx="34" cy="118" r="3.5" fill="#0284C7"/>
+                        <circle cx="82" cy="95" r="3.5" fill="#0284C7"/>
+                        <circle cx="128" cy="79" r="3.5" fill="#0284C7"/>
+                        <circle cx="176" cy="61" r="3.5" fill="#0284C7"/>
+                        <circle cx="220" cy="43" r="3.5" fill="#0284C7"/>
+                        <circle cx="258" cy="24" r="3.5" fill="#0284C7"/>
+                        <!-- Secondary comparison series -->
+                        <circle cx="82" cy="108" r="3" fill="#E11D48"/>
+                        <circle cx="128" cy="96" r="3" fill="#E11D48"/>
+                        <circle cx="176" cy="81" r="3" fill="#E11D48"/>
+                        <circle cx="220" cy="64" r="3" fill="#E11D48"/>
+                        <circle cx="258" cy="48" r="3" fill="#E11D48"/>
+                        <!-- Axis labels -->
+                        <text x="148" y="142" text-anchor="middle" fill="var(--text-muted)" font-size="9" font-family="Inter, sans-serif">Strain (%)</text>
+                        <text x="12" y="72" text-anchor="middle" fill="var(--text-muted)" font-size="9" font-family="Inter, sans-serif" transform="rotate(-90 12 72)">Stress</text>
+                    </svg>
                 </div>
-                <span class="status-badge planned">Planned</span>
-            </div>
-            <h2>Image Converter</h2>
-            <p>Convert image to PDF and PDF to image.</p>
-        </a>
+            </article>
 
-        <a href="#" class="utility-card coming-soon" data-tags="text paragraph word counter characters">
-            <div class="card-header">
-                <div class="card-header-left">
-                    <span class="accent-dot cyan"></span>
-                    <span class="card-id">Glycine-05</span>
+            <!-- Featured Bento Tile: Cover Page Gen -->
+            <article class="bento-card feature-tile span-4" data-status="live" data-tags="cover page front generator buet assignment lab report pdf watermark group">
+                <div>
+                    <div class="tile-top">
+                        <span class="badge badge-live"><span class="badge-dot"></span>Live</span>
+                        <span class="tile-meta">A4 PDF</span>
+                    </div>
+                    <h2>Cover Page Gen</h2>
+                    <p class="tile-desc">Clean lab report &amp; assignment cover pages for BUET or custom institutions, with background watermarks and lab mate tables.</p>
                 </div>
-                <span class="status-badge planned">Planned</span>
-            </div>
-            <h2>Text Analytics</h2>
-            <p>Paragraph word counter and text statistics.</p>
-        </a>
 
-        <a href="#" class="utility-card coming-soon" data-tags="page number generator pdf document">
-            <div class="card-header">
-                <div class="card-header-left">
-                    <span class="accent-dot amber"></span>
-                    <span class="card-id">Glutamate-06</span>
+                <div class="mini-a4-preview" aria-hidden="true">
+                    <div class="mini-a4-sheet">
+                        <div class="mini-a4-bar"></div>
+                        <div class="mini-a4-logo"></div>
+                        <div class="mini-a4-line dark center w80"></div>
+                        <div class="mini-a4-line center w60"></div>
+                        <div class="mini-a4-line center w40"></div>
+                        <div class="mini-a4-line dark w100" style="height:1px;margin:4px 0;"></div>
+                        <div class="mini-a4-line dark center w60" style="height:5px;"></div>
+                        <div class="mini-a4-line w100" style="margin-top:4px;"></div>
+                        <div class="mini-a4-line w80"></div>
+                        <div class="mini-a4-box"></div>
+                    </div>
                 </div>
-                <span class="status-badge planned">Planned</span>
-            </div>
-            <h2>Pagination</h2>
-            <p>Page number generator for compiled documents.</p>
-        </a>
 
-        <a href="#" class="utility-card coming-soon" data-tags="image resizer format converter cropper">
-            <div class="card-header">
-                <div class="card-header-left">
-                    <span class="accent-dot coral"></span>
-                    <span class="card-id">GABA-07</span>
-                </div>
-                <span class="status-badge planned">Planned</span>
+                <a href="./tools/coverpage/index.html" class="btn btn-primary" style="width:100%;">Open Generator &rarr;</a>
+            </article>
+
+            <!-- Section Divider -->
+            <div class="section-label">
+                <span>Roadmap &amp; Utilities</span>
+                <span class="tabular">6 planned</span>
             </div>
-            <h2>Image Processor</h2>
-            <p>Image resizer, format converter, and cropper.</p>
-        </a>
+
+            <!-- Compact Planned Tiles -->
+            <article class="bento-card compact-tile muted span-4" data-status="planned" data-tags="pdf studio merge split reorder remove pages">
+                <div class="tile-top">
+                    <span class="badge badge-amber">Next up</span>
+                    <span class="tile-meta">PDF</span>
+                </div>
+                <h3>PDF Studio</h3>
+                <p>Merge, split, reorder, and delete pages directly in the browser without uploading files anywhere.</p>
+            </article>
+
+            <article class="bento-card compact-tile muted span-4" data-status="planned" data-tags="citation references bibtex ieee apa mla">
+                <div class="tile-top">
+                    <span class="badge">Planned</span>
+                    <span class="tile-meta">References</span>
+                </div>
+                <h3>Citation Generator</h3>
+                <p>Generate IEEE, APA, and BibTeX references from DOIs or paper titles in one click.</p>
+            </article>
+
+            <article class="bento-card compact-tile muted span-4" data-status="planned" data-tags="image converter pdf jpg png">
+                <div class="tile-top">
+                    <span class="badge">Planned</span>
+                    <span class="tile-meta">Conversion</span>
+                </div>
+                <h3>Image Converter</h3>
+                <p>Bundle lab images into a clean PDF or export PDF pages as high-resolution images.</p>
+            </article>
+
+            <article class="bento-card compact-tile muted span-4" data-status="planned" data-tags="text analytics word counter characters reading time">
+                <div class="tile-top">
+                    <span class="badge">Planned</span>
+                    <span class="tile-meta">Writing</span>
+                </div>
+                <h3>Text Analytics</h3>
+                <p>Word counts, character limits, and quick readability metrics for report abstracts.</p>
+            </article>
+
+            <article class="bento-card compact-tile muted span-4" data-status="planned" data-tags="pagination page number generator pdf">
+                <div class="tile-top">
+                    <span class="badge">Planned</span>
+                    <span class="tile-meta">Documents</span>
+                </div>
+                <h3>Pagination</h3>
+                <p>Stamp clean page numbers and headers onto compiled lab report PDFs.</p>
+            </article>
+
+            <article class="bento-card compact-tile muted span-4" data-status="planned" data-tags="image processor resize crop compress format">
+                <div class="tile-top">
+                    <span class="badge">Planned</span>
+                    <span class="tile-meta">Imaging</span>
+                </div>
+                <h3>Image Processor</h3>
+                <p>Resize, crop, and optimize figures for crisp embedding in reports and slides.</p>
+            </article>
+
+        </section>
+
+        <footer class="home-footer">
+            <span>Synapse · Client-side utilities for university &amp; BME workflows</span>
+            <a href="https://github.com/Adnanadip/Synapse" target="_blank" rel="noopener">GitHub &nearr;</a>
+        </footer>
 
     </main>
 

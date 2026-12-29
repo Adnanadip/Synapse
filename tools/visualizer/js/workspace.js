@@ -107,6 +107,9 @@
     $('#opacityVal').textContent = Math.round(state.opacity * 100);
     $('#chartAspectBox').setAttribute('data-aspect', state.aspect);
     $('#chartCard').classList.toggle('light-canvas', state.canvasMode === 'light');
+    document.querySelectorAll('#quickChartSwitcher .seg-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.quickChart === state.chartId);
+    });
   }
 
   function renderMappingControls() {
@@ -261,6 +264,21 @@
     renderDynamicOptions();
     renderTable();
     renderChart();
+  }
+
+  // Quick segmented chart switcher pills above preview
+  const qcs = $('#quickChartSwitcher');
+  if (qcs) {
+    qcs.addEventListener('click', e => {
+      const btn = e.target.closest('button[data-quick-chart]');
+      if (!btn || btn.dataset.quickChart === state.chartId) return;
+      state.chartId = btn.dataset.quickChart;
+      $('#chartSelect').value = state.chartId;
+      const url = new URL(window.location);
+      url.searchParams.set('chart', state.chartId);
+      window.history.replaceState({}, '', url);
+      loadSample(state.chartId);
+    });
   }
 
   // Event bindings

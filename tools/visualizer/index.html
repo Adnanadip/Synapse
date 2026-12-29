@@ -3,38 +3,58 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Synapse | Data Visualizer</title>
+    <title>Synapse — Chart Catalog</title>
     <link rel="icon" type="image/svg+xml" href="../../asset/logo/logo-icon.svg">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../../shared/css/theme.css">
     <link rel="stylesheet" href="../../shared/css/layout.css">
     <link rel="stylesheet" href="./css/dashboard.css">
     <script src="../../shared/js/theme-toggle.js"></script>
 </head>
-<body class="page-shell">
-    <nav class="top-nav">
-        <div class="brand">
-            <a href="../../index.html" class="brand-link">
-                <img src="../../asset/logo/logo-full.svg" alt="Synapse Logo" class="brand-logo">
+<body>
+    <header class="app-topbar">
+        <div class="topbar-left">
+            <a href="../../index.html" class="brand-mark">
+                <img src="../../asset/logo/logo-full.svg" alt="Synapse">
             </a>
+            <span class="crumb-sep">/</span>
+            <span class="crumb-current">All Charts</span>
         </div>
-        <div class="nav-controls">
-            <button type="button" class="theme-toggle" data-theme-toggle></button>
-            <a href="./workspace.html?chart=scatter" class="btn btn-primary btn-sm">Open Studio</a>
-            <a href="../../index.html" class="back-link">&larr; Workspace</a>
-        </div>
-    </nav>
 
-    <header class="workspace-header">
-        <h1>Dopamine-01</h1>
-        <p>Data Visualizer</p>
-        <div class="search-container">
-            <input type="text" id="vizSearch" placeholder="Search 22 chart types... (press /)" autocomplete="off">
+        <nav class="topbar-nav" aria-label="Primary tools">
+            <a href="../../index.html" class="nav-pill">Overview</a>
+            <a href="./workspace.html?chart=scatter" class="nav-pill">Data Visualizer</a>
+            <a href="../coverpage/index.html" class="nav-pill">Cover Page Gen</a>
+            <a href="./index.html" class="nav-pill active">All Charts</a>
+        </nav>
+
+        <div class="topbar-right">
+            <div class="theme-segmented" role="group" aria-label="Theme">
+                <button type="button" class="theme-seg-btn" data-theme-choice="light" title="Light mode">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                </button>
+                <button type="button" class="theme-seg-btn" data-theme-choice="dark" title="Dark mode">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                </button>
+            </div>
         </div>
-        <div class="filters" id="filters"></div>
     </header>
 
-    <main id="catalog"></main>
+    <main class="page-shell">
+        <header class="catalog-header">
+            <div>
+                <h1>Chart Catalog</h1>
+                <p>22 interactive, publication-ready charts organized by workflow.</p>
+            </div>
+            <div class="catalog-toolbar">
+                <input type="text" id="vizSearch" class="search-input" placeholder="Search charts... (/)" autocomplete="off">
+                <a href="./workspace.html?chart=scatter" class="btn btn-primary">Open Studio &rarr;</a>
+            </div>
+        </header>
+
+        <div class="filters" id="filters"></div>
+        <div id="catalog"></div>
+    </main>
 
     <script src="./js/registry.js"></script>
     <script src="./js/dashboard.js"></script>
