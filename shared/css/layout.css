@@ -28,18 +28,23 @@
     gap: 0.5rem;
     text-decoration: none;
     font-weight: 600;
-    font-size: 0.9rem;
-    letter-spacing: -0.02em;
+    font-size: 0.94rem;
+    letter-spacing: -0.025em;
     color: var(--text-primary);
     white-space: nowrap;
 }
 
-.brand-mark img {
-    height: 22px;
-    width: auto;
+.brand-mark svg {
+    width: 24px;
+    height: 24px;
     display: block;
-    filter: var(--logo-filter);
+    flex-shrink: 0;
 }
+
+.brand-mark svg .logo-bg { fill: var(--logo-bg); }
+.brand-mark svg .logo-stroke { stroke: var(--logo-stroke); }
+.brand-mark svg .logo-node { fill: var(--logo-stroke); }
+.brand-mark svg .logo-accent { fill: var(--logo-accent); }
 
 .crumb-sep {
     color: var(--border-hover);

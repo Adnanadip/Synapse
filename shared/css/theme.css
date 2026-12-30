@@ -48,8 +48,10 @@
     --accent-amber: #D97706;
     --accent-coral: #E11D48;
 
-    /* Logo filter for light canvas */
-    --logo-filter: invert(1) hue-rotate(180deg) brightness(0.28) contrast(1.4);
+    /* Logo badge colors (crisp native contrast in both modes, zero invert hack) */
+    --logo-bg: #111827;
+    --logo-stroke: #FFFFFF;
+    --logo-accent: #38BDF8;
 
     /* Typography */
     --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -114,7 +116,9 @@
     --accent-amber: #FBBF24;
     --accent-coral: #FB7185;
 
-    --logo-filter: none;
+    --logo-bg: #F4F4F5;
+    --logo-stroke: #09090B;
+    --logo-accent: #0284C7;
 
     --shadow-hairline: none;
     --shadow-pill-active: 0 1px 2px rgba(0, 0, 0, 0.4);
