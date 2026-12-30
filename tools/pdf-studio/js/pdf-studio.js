@@ -68,7 +68,9 @@
           <button type="button" data-act="left" data-i="${idx}" title="Move left" ${idx === 0 ? 'disabled' : ''}>&larr;</button>
           <button type="button" data-act="right" data-i="${idx}" title="Move right" ${idx === pages.length - 1 ? 'disabled' : ''}>&rarr;</button>
           <button type="button" data-act="rotate" data-i="${idx}" title="Rotate 90°">&#8635;</button>
-          <button type="button" data-act="dup" data-i="${idx}" title="Duplicate">&#10064;</button>
+          ${p.kind === 'image'
+            ? `<button type="button" data-act="crop" data-i="${idx}" title="4-corner perspective crop">&#9986;</button>`
+            : `<button type="button" data-act="dup" data-i="${idx}" title="Duplicate">&#10064;</button>`}
           <button type="button" class="danger" data-act="del" data-i="${idx}" title="Remove">&times;</button>
         </div>
       </div>`;
@@ -207,6 +209,16 @@
     if (act === 'left' && idx > 0) [pages[idx - 1], pages[idx]] = [pages[idx], pages[idx - 1]];
     else if (act === 'right' && idx < pages.length - 1) [pages[idx], pages[idx + 1]] = [pages[idx + 1], pages[idx]];
     else if (act === 'rotate') pages[idx].rotation = ((pages[idx].rotation || 0) + 90) % 360;
+    else if (act === 'crop' && pages[idx].kind === 'image' && window.SynapsePDF.Cropper) {
+      window.SynapsePDF.Cropper.open(pages[idx].src, res => {
+        pages[idx].src = res.dataUrl;
+        pages[idx].thumb = res.dataUrl;
+        pages[idx].rotation = 0;
+        renderOrganizeGrid();
+        setStatus('Applied 4-corner perspective crop.');
+      });
+      return;
+    }
     else if (act === 'dup') pages.splice(idx + 1, 0, Object.assign({}, pages[idx], { id: `dup_${Date.now()}` }));
     else if (act === 'del') pages.splice(idx, 1);
     renderOrganizeGrid();
@@ -436,6 +448,7 @@
     forwardBtn: $('#lpForwardBtn'),
     backwardBtn: $('#lpBackwardBtn'),
     filterBtn: $('#lpFilterBtn'),
+    cropBtn: $('#lpCropBtn'),
     deleteBtn: $('#lpDeleteBtn')
   });
   const lpFi = $('#layoutImageInput');

@@ -260,6 +260,21 @@ window.SynapsePDF.LayoutBuilder = (() => {
         render();
       });
     }
+    if (els.cropBtn) {
+      els.cropBtn.addEventListener('click', () => {
+        const sel = findSelected();
+        if (!sel || !window.SynapsePDF.Cropper) return;
+        window.SynapsePDF.Cropper.open(sel.src, res => {
+          sel.src = res.dataUrl;
+          sel.natRatio = res.width / res.height;
+          sel.rotation = 0;
+          const cx = sel.x + sel.w / 2;
+          const cy = sel.y + sel.h / 2;
+          fitItemInBox(sel, Math.max(0.02, cx - sel.w / 2), Math.max(0.02, cy - sel.h / 2), sel.w, sel.h);
+          render();
+        });
+      });
+    }
     if (els.deleteBtn) {
       els.deleteBtn.addEventListener('click', () => {
         if (!selectedId) return;
