@@ -18,6 +18,8 @@
   const params = new URLSearchParams(window.location.search);
   const initialChart = R.getChart(params.get('chart') || 'scatter').id;
 
+  const SAVED_CHARTS_KEY = 'synapse-saved-charts';
+  const Stats = window.SynapseViz.Stats;
   const state = {
     chartId: initialChart,
     dataset: { columns: [], rows: [] },
@@ -34,6 +36,10 @@
     regType: 'linear',
     showEqOnChart: true,
     errorBarMode: 'none',
+    showMaxPeak: false,
+    showMinVal: false,
+    showAUC: false,
+    dragMode: 'pan',
     aspect: 'auto',
     legendPos: 'bottom',
     fontSize: 12,
@@ -63,11 +69,14 @@
   }
 
   function populateSelects() {
-    $('#chartSelect').innerHTML = R.categories.map(cat => {
+    const optsHtml = R.categories.map(cat => {
       const opts = R.charts.filter(c => c.cat === cat.id)
         .map(c => `<option value="${c.id}"${c.id === state.chartId ? ' selected' : ''}>${esc(c.name)}</option>`).join('');
       return `<optgroup label="${esc(cat.name)}">${opts}</optgroup>`;
     }).join('');
+    $('#chartSelect').innerHTML = optsHtml;
+    const mobSel = $('#mobileChartSelect');
+    if (mobSel) mobSel.innerHTML = optsHtml;
 
     $('#paletteSelect').innerHTML = Object.entries(Themes.palettes)
       .map(([k, p]) => `<option value="${k}"${k === state.palette ? ' selected' : ''}>${esc(p.name)}</option>`).join('');
@@ -99,6 +108,12 @@
     $('#regTypeSelect').value = state.regType;
     $('#eqOnChartToggle').checked = state.showEqOnChart;
     $('#errorBarSelect').value = state.errorBarMode;
+    $('#showMaxToggle').checked = state.showMaxPeak;
+    $('#showMinToggle').checked = state.showMinVal;
+    $('#showAucToggle').checked = state.showAUC;
+    $('#chartSelect').value = state.chartId;
+    if ($('#mobileChartSelect')) $('#mobileChartSelect').value = state.chartId;
+    $('#panModeBtn').classList.toggle('active', state.dragMode === 'pan');
     $('#aspectSelect').value = state.aspect;
     $('#legendPosSelect').value = state.legendPos;
     $('#fontSizeInput').value = state.fontSize;
@@ -214,7 +229,15 @@
     }
 
     const maxRender = Math.min(rows.length, 60);
-    const thead = `<thead><tr>${columns.map(c => `<th>${esc(c)}</th>`).join('')}<th></th></tr></thead>`;
+    const roleFor = c => {
+      const badges = [];
+      if (state.map.x === c) badges.push('<span class="col-role-badge">X</span>');
+      if (state.map.y === c) badges.push('<span class="col-role-badge">Y</span>');
+      if (state.map.color === c) badges.push('<span class="col-role-badge">G</span>');
+      if (state.map.error === c) badges.push('<span class="col-role-badge role-err">±</span>');
+      return badges.join('');
+    };
+    const thead = `<thead><tr>${columns.map(c => `<th class="col-hdr" data-col="${esc(c)}" title="Tap to assign X, Y, Group, or Error">${esc(c)}${roleFor(c)}</th>`).join('')}<th></th></tr></thead>`;
     const tbody = `<tbody>${rows.slice(0, maxRender).map((r, ri) =>
       `<tr>${columns.map(c => `<td><input type="text" data-r="${ri}" data-c="${esc(c)}" value="${esc(r[c])}"></td>`).join('')}
        <td><button class="del-row-btn" data-del="${ri}" title="Remove row">×</button></td></tr>`
@@ -230,7 +253,10 @@
     const meta = R.getChart(state.chartId);
     let summaryHtml = '';
 
-    if (meta.engine === 'svg') {
+    const isSvg = meta.engine === 'svg';
+    $('#desmosControls').classList.toggle('hidden', isSvg);
+
+    if (isSvg) {
       if (isPlotlyMounted && window.Plotly) {
         try { window.Plotly.purge(container); } catch (_) {}
         isPlotlyMounted = false;
@@ -248,11 +274,12 @@
         return;
       }
       const built = Builders.build(state.chartId, state);
+      built.layout.dragmode = state.dragMode;
       summaryHtml = built.summaryHtml || '';
       const plotConfig = {
         responsive: true,
-        displaylogo: false,
-        modeBarButtonsToRemove: ['sendDataToCloud']
+        displayModeBar: false,
+        scrollZoom: true
       };
       if (!isPlotlyMounted || !container.querySelector('.plot-container')) {
         container.innerHTML = '';
@@ -292,13 +319,55 @@
   }
 
   // Event bindings
-  $('#chartSelect').addEventListener('change', e => {
-    state.chartId = e.target.value;
+  const switchChart = nextId => {
+    state.chartId = nextId;
     const url = new URL(window.location);
     url.searchParams.set('chart', state.chartId);
     window.history.replaceState({}, '', url);
     loadSample(state.chartId);
+  };
+  $('#chartSelect').addEventListener('change', e => switchChart(e.target.value));
+  if ($('#mobileChartSelect')) {
+    $('#mobileChartSelect').addEventListener('change', e => switchChart(e.target.value));
+  }
+
+  // Desmos / GeoGebra Zoom +, Zoom -, Pan, Home Controls
+  function zoomPlotly(factor) {
+    const container = $('#chartCanvas');
+    if (!window.Plotly || !isPlotlyMounted || !container._fullLayout) return;
+    const fl = container._fullLayout;
+    const update = {};
+    ['xaxis', 'yaxis'].forEach(axName => {
+      const ax = fl[axName];
+      if (!ax || !Array.isArray(ax.range) || ax.type === 'category') return;
+      const [r0, r1] = ax.range.map(Number);
+      if (!Number.isFinite(r0) || !Number.isFinite(r1)) return;
+      const mid = (r0 + r1) / 2;
+      const half = ((r1 - r0) / 2) * factor;
+      update[`${axName}.range`] = [mid - half, mid + half];
+    });
+    if (Object.keys(update).length) window.Plotly.relayout(container, update);
+  }
+
+  $('#zoomInBtn').addEventListener('click', () => zoomPlotly(0.75));
+  $('#zoomOutBtn').addEventListener('click', () => zoomPlotly(1.33));
+  $('#panModeBtn').addEventListener('click', () => {
+    state.dragMode = state.dragMode === 'pan' ? 'zoom' : 'pan';
+    $('#panModeBtn').classList.toggle('active', state.dragMode === 'pan');
+    if (window.Plotly && isPlotlyMounted) {
+      window.Plotly.relayout($('#chartCanvas'), { dragmode: state.dragMode });
+    }
   });
+  $('#homeResetBtn').addEventListener('click', () => {
+    if (window.Plotly && isPlotlyMounted) {
+      window.Plotly.relayout($('#chartCanvas'), { 'xaxis.autorange': true, 'yaxis.autorange': true });
+    }
+  });
+
+  // Peak / Min / AUC Analysis Toggles
+  $('#showMaxToggle').addEventListener('change', e => { state.showMaxPeak = e.target.checked; renderChart(); });
+  $('#showMinToggle').addEventListener('change', e => { state.showMinVal = e.target.checked; renderChart(); });
+  $('#showAucToggle').addEventListener('change', e => { state.showAUC = e.target.checked; renderChart(); });
 
   $('#sampleBtn').addEventListener('click', () => { showError(''); loadSample(state.chartId); });
   $('#downloadCsvBtn').addEventListener('click', () => Exporter.exportCSV(state.dataset, state.title));
@@ -411,6 +480,49 @@
     renderChart();
   });
 
+  // Add Column button
+  $('#addColBtn').addEventListener('click', () => {
+    const rawName = prompt('New column name:', `Col_${state.dataset.columns.length + 1}`);
+    if (!rawName) return;
+    const col = rawName.trim();
+    if (!col || state.dataset.columns.includes(col)) return;
+    state.dataset.columns.push(col);
+    state.dataset.rows.forEach(r => { r[col] = ''; });
+    renderAll();
+  });
+
+  // Quick Formula / Computed Column
+  $('#toggleFormulaBtn').addEventListener('click', () => {
+    $('#formulaBox').classList.toggle('hidden');
+  });
+
+  $('#applyFormulaBtn').addEventListener('click', () => {
+    const name = $('#formulaColName').value.trim();
+    const expr = $('#formulaExpr').value.trim();
+    if (!name || !expr) return showError('Enter both a column name and a formula (e.g. Y * 9.81).');
+    showError('');
+    if (!state.dataset.columns.includes(name)) state.dataset.columns.push(name);
+    state.dataset.rows.forEach(r => {
+      const val = Stats.evalFormula(expr, r, state.map);
+      r[name] = Number.isFinite(val) ? val : '';
+    });
+    $('#formulaColName').value = '';
+    $('#formulaExpr').value = '';
+    $('#formulaBox').classList.add('hidden');
+    renderAll();
+  });
+
+  // Tap Column Header -> Role Assignment Popover (X, Y, Group, Error ±, Delete)
+  let activePopover = null;
+  function closeColPopover() {
+    if (activePopover) { activePopover.remove(); activePopover = null; }
+  }
+  document.addEventListener('click', e => {
+    if (activePopover && !activePopover.contains(e.target) && !e.target.closest('th.col-hdr')) {
+      closeColPopover();
+    }
+  });
+
   $('#dataTableWrap').addEventListener('change', e => {
     const inp = e.target.closest('input[data-r]');
     if (!inp) return;
@@ -423,11 +535,129 @@
   });
 
   $('#dataTableWrap').addEventListener('click', e => {
+    const hdr = e.target.closest('th.col-hdr');
+    if (hdr) {
+      e.stopPropagation();
+      const col = hdr.dataset.col;
+      closeColPopover();
+      const rect = hdr.getBoundingClientRect();
+      const pop = document.createElement('div');
+      pop.className = 'col-popover';
+      pop.innerHTML = `
+        <div class="col-popover-title">${esc(col)}</div>
+        <button type="button" data-role="x">Set as X-Axis</button>
+        <button type="button" data-role="y">Set as Y-Axis</button>
+        <button type="button" data-role="color">Set as Group / Color</button>
+        <button type="button" data-role="error">Set as Error (±)</button>
+        <button type="button" data-role="clear">Clear role</button>
+        <button type="button" class="danger" data-role="delete">Delete column</button>
+      `;
+      pop.style.left = `${Math.min(rect.left, window.innerWidth - 170)}px`;
+      pop.style.top = `${Math.min(rect.bottom + 4, window.innerHeight - 230)}px`;
+      pop.addEventListener('click', ev => {
+        const b = ev.target.closest('button[data-role]');
+        if (!b) return;
+        const role = b.dataset.role;
+        if (role === 'x') { state.map.x = col; state.xLabel = col; }
+        else if (role === 'y') { state.map.y = col; state.yLabel = col; }
+        else if (role === 'color') state.map.color = col;
+        else if (role === 'error') state.map.error = col;
+        else if (role === 'clear') {
+          ['x', 'y', 'color', 'error'].forEach(k => { if (state.map[k] === col) state.map[k] = ''; });
+        } else if (role === 'delete' && state.dataset.columns.length > 1) {
+          state.dataset.columns = state.dataset.columns.filter(c => c !== col);
+          state.dataset.rows.forEach(r => { delete r[col]; });
+          ['x', 'y', 'color', 'error'].forEach(k => { if (state.map[k] === col) state.map[k] = ''; });
+        }
+        closeColPopover();
+        syncInputsFromState();
+        renderAll();
+      });
+      document.body.appendChild(pop);
+      activePopover = pop;
+      return;
+    }
     const btn = e.target.closest('button[data-del]');
     if (!btn) return;
     state.dataset.rows.splice(Number(btn.dataset.del), 1);
     renderTable();
     renderChart();
+  });
+
+  // Saved Charts (Dataset + Chart Snapshot in localStorage)
+  function getSavedCharts() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(SAVED_CHARTS_KEY) || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) { return []; }
+  }
+  function setSavedCharts(arr) {
+    try { localStorage.setItem(SAVED_CHARTS_KEY, JSON.stringify(arr)); } catch (_) {}
+  }
+  function renderSavedCharts() {
+    const list = $('#savedChartsList');
+    const count = $('#savedChartCount');
+    const items = getSavedCharts();
+    if (count) count.textContent = String(items.length);
+    if (!list) return;
+    if (!items.length) {
+      list.innerHTML = '<span class="hint-inline">No saved charts yet.</span>';
+      return;
+    }
+    list.innerHTML = items.map(it => `
+      <span class="saved-chart-pill">
+        <button type="button" class="load-sc" data-load-sc="${esc(it.id)}">${esc(it.name)}</button>
+        <button type="button" class="del-sc" data-del-sc="${esc(it.id)}" title="Delete">&times;</button>
+      </span>
+    `).join('');
+  }
+  $('#saveChartBtn').addEventListener('click', () => {
+    const nameInput = $('#saveChartName');
+    const name = nameInput.value.trim() || state.title || R.getChart(state.chartId).name;
+    const snap = {
+      id: `sc_${Date.now()}`,
+      name,
+      chartId: state.chartId,
+      dataset: state.dataset,
+      map: state.map,
+      title: state.title,
+      xLabel: state.xLabel,
+      yLabel: state.yLabel,
+      regType: state.regType,
+      showMaxPeak: state.showMaxPeak,
+      showMinVal: state.showMinVal,
+      showAUC: state.showAUC
+    };
+    const items = getSavedCharts().filter(i => i.name.toLowerCase() !== name.toLowerCase());
+    items.unshift(snap);
+    setSavedCharts(items);
+    nameInput.value = '';
+    renderSavedCharts();
+  });
+  $('#savedChartsList').addEventListener('click', e => {
+    const loadBtn = e.target.closest('button[data-load-sc]');
+    if (loadBtn) {
+      const snap = getSavedCharts().find(i => i.id === loadBtn.dataset.loadSc);
+      if (!snap) return;
+      state.chartId = snap.chartId;
+      state.dataset = JSON.parse(JSON.stringify(snap.dataset));
+      state.map = Object.assign({}, snap.map);
+      state.title = snap.title || '';
+      state.xLabel = snap.xLabel || '';
+      state.yLabel = snap.yLabel || '';
+      state.regType = snap.regType || 'linear';
+      state.showMaxPeak = !!snap.showMaxPeak;
+      state.showMinVal = !!snap.showMinVal;
+      state.showAUC = !!snap.showAUC;
+      syncInputsFromState();
+      renderAll();
+      return;
+    }
+    const delBtn = e.target.closest('button[data-del-sc]');
+    if (delBtn) {
+      setSavedCharts(getSavedCharts().filter(i => i.id !== delBtn.dataset.delSc));
+      renderSavedCharts();
+    }
   });
 
   // File Drop & Browse
@@ -511,6 +741,7 @@
 
   // Boot (wait briefly for deferred Plotly script if still loading)
   populateSelects();
+  renderSavedCharts();
   const boot = () => loadSample(state.chartId);
   if (document.readyState === 'complete') boot();
   else window.addEventListener('load', boot);

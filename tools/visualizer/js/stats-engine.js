@@ -412,5 +412,81 @@ window.SynapseViz.Stats = (() => {
     return 0;
   }
 
-  return { mean, std, sem, median, linearRegression, fitRegression, errorValue, kde, normInv, kaplanMeier, logRank2Group, clusterOrder, computePCA };
+  function findExtrema(xs, ys) {
+    let maxPt = null, minPt = null;
+    for (let i = 0; i < Math.min(xs.length, ys.length); i++) {
+      const y = Number(ys[i]);
+      if (!Number.isFinite(y)) continue;
+      const x = xs[i];
+      if (!maxPt || y > maxPt.y) maxPt = { x, y, i };
+      if (!minPt || y < minPt.y) minPt = { x, y, i };
+    }
+    return { maxPt, minPt };
+  }
+
+  function computeAUC(xs, ys) {
+    const pairs = [];
+    for (let i = 0; i < Math.min(xs.length, ys.length); i++) {
+      const x = Number(xs[i]), y = Number(ys[i]);
+      if (Number.isFinite(x) && Number.isFinite(y)) pairs.push({ x, y });
+    }
+    if (pairs.length < 2) return null;
+    pairs.sort((a, b) => a.x - b.x);
+    let area = 0;
+    for (let i = 1; i < pairs.length; i++) {
+      area += 0.5 * (pairs[i].y + pairs[i - 1].y) * (pairs[i].x - pairs[i - 1].x);
+    }
+    return { area, x: pairs.map(p => p.x), y: pairs.map(p => p.y) };
+  }
+
+  // Safe allowlisted math formula evaluator for computed columns
+  function evalFormula(expr, row, map = {}) {
+    let s = String(expr || '').trim();
+    if (!s) return NaN;
+    // Replace ^ with ** for exponentiation
+    s = s.replace(/\^/g, '**');
+    // Build variable map: X, Y, plus exact column names (longest first)
+    const vars = {};
+    Object.keys(row || {}).forEach(col => {
+      const v = Number(row[col]);
+      if (Number.isFinite(v)) vars[col] = v;
+    });
+    if (map.x && Number.isFinite(Number(row[map.x]))) vars.X = Number(row[map.x]);
+    if (map.y && Number.isFinite(Number(row[map.y]))) vars.Y = Number(row[map.y]);
+
+    // Substitute variables safely using regex word boundaries
+    const sortedKeys = Object.keys(vars).sort((a, b) => b.length - a.length);
+    for (const k of sortedKeys) {
+      const escaped = k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      s = s.replace(new RegExp(`\\b${escaped}\\b`, 'g'), `(${vars[k]})`);
+    }
+    // Lowercase case-insensitive math alias X/Y already handled
+    s = s.replace(/\bln\s*\(/gi, 'Math.log(')
+         .replace(/\blog10\s*\(/gi, 'Math.log10(')
+         .replace(/\blog\s*\(/gi, 'Math.log10(')
+         .replace(/\bsqrt\s*\(/gi, 'Math.sqrt(')
+         .replace(/\babs\s*\(/gi, 'Math.abs(')
+         .replace(/\bsin\s*\(/gi, 'Math.sin(')
+         .replace(/\bcos\s*\(/gi, 'Math.cos(')
+         .replace(/\btan\s*\(/gi, 'Math.tan(')
+         .replace(/\bexp\s*\(/gi, 'Math.exp(')
+         .replace(/\bpow\s*\(/gi, 'Math.pow(')
+         .replace(/\bround\s*\(/gi, 'Math.round(')
+         .replace(/\bpi\b/gi, '(Math.PI)')
+         .replace(/\be\b/g, '(Math.E)');
+
+    // Reject anything outside safe numeric/Math tokens
+    const stripped = s.replace(/Math\.(log|log10|sqrt|abs|sin|cos|tan|exp|pow|round|PI|E)/g, '');
+    if (/[^0-9+\-*/().,\s]/.test(stripped)) return NaN;
+
+    try {
+      // eslint-disable-next-line no-new-func
+      const val = Function(`"use strict"; return (${s});`)();
+      return Number.isFinite(val) ? Number(val.toFixed(6)) : NaN;
+    } catch (_) {
+      return NaN;
+    }
+  }
+
+  return { mean, std, sem, median, linearRegression, fitRegression, errorValue, findExtrema, computeAUC, evalFormula, kde, normInv, kaplanMeier, logRank2Group, clusterOrder, computePCA };
 })();
