@@ -49,7 +49,8 @@
             <a href="./index.html" class="nav-pill active">Overview</a>
             <a href="./tools/visualizer/workspace.html?chart=scatter" class="nav-pill">Data Visualizer</a>
             <a href="./tools/pdf-studio/index.html" class="nav-pill">PDF Studio</a>
-            <a href="./tools/coverpage/index.html" class="nav-pill">Cover Page Gen</a>
+            <a href="./tools/citations/index.html" class="nav-pill">Citations</a>
+            <a href="./tools/coverpage/index.html" class="nav-pill">Cover Page</a>
         </nav>
 
         <div class="topbar-right">
@@ -175,40 +176,40 @@
                 <a href="./tools/coverpage/index.html" class="btn btn-primary" style="width:100%;">Open Generator &rarr;</a>
             </article>
 
-            <!-- Live PDF Studio Bento Tile (unifies Merge, Layout Builder, Pagination, Scan & Sign) -->
-            <article class="bento-card feature-tile span-12" style="grid-column:1 / -1;" data-status="live" data-tags="pdf studio merge split reorder rotate pagination page number image converter layout builder a4 scan sign watermark note graph paper">
-                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
-                    <div style="max-width:680px;">
-                        <div class="tile-top" style="margin-bottom:0.5rem;">
-                            <span class="badge badge-live"><span class="badge-dot"></span>Live</span>
-                            <span class="tile-meta">Merge · Layout Builder · Pagination · Sign</span>
-                        </div>
-                        <h2>PDF Studio</h2>
-                        <p class="tile-desc" style="margin-bottom:0;">Merge PDFs, organize pages, insert blank/lined/graph paper, attach your Cover Page, arrange lab images onto A4 grids with scan filters, split, paginate, watermark, and sign — 100% locally in your browser.</p>
+            <!-- Live Citation Generator Bento Tile -->
+            <article class="bento-card feature-tile span-6" data-status="live" data-tags="citation generator references doi pubmed pmid ieee apa mla vancouver bibtex ris pdf">
+                <div>
+                    <div class="tile-top">
+                        <span class="badge badge-live"><span class="badge-dot"></span>Live</span>
+                        <span class="tile-meta">DOI · PubMed · PDF</span>
                     </div>
-                    <div class="tile-actions">
-                        <a href="./tools/pdf-studio/index.html" class="btn btn-primary">Open PDF Studio &rarr;</a>
-                    </div>
+                    <h2>Citation Generator</h2>
+                    <p class="tile-desc">Auto-fetch papers by DOI or PubMed ID, save searchable reference lists locally, and export IEEE, Vancouver, APA, MLA, BibTeX, RIS, or clean A4 PDFs.</p>
                 </div>
+                <a href="./tools/citations/index.html" class="btn btn-primary" style="width:100%;">Open Citations &rarr;</a>
+            </article>
+
+            <!-- Live PDF Studio Bento Tile (unifies Merge, Layout Builder, Pagination, Scan & Sign) -->
+            <article class="bento-card feature-tile span-6" data-status="live" data-tags="pdf studio merge split reorder rotate pagination page number image converter layout builder a4 scan sign watermark note graph paper">
+                <div>
+                    <div class="tile-top">
+                        <span class="badge badge-live"><span class="badge-dot"></span>Live</span>
+                        <span class="tile-meta">Merge · Layout · Paginate · Sign</span>
+                    </div>
+                    <h2>PDF Studio</h2>
+                    <p class="tile-desc">Merge PDFs, organize pages, insert note/graph paper, arrange lab images on A4 grids, apply scan filters, split, paginate, watermark, and sign.</p>
+                </div>
+                <a href="./tools/pdf-studio/index.html" class="btn btn-primary" style="width:100%;">Open PDF Studio &rarr;</a>
             </article>
 
             <!-- Section Divider -->
             <div class="section-label">
                 <span>Roadmap &amp; Utilities</span>
-                <span class="tabular">3 planned</span>
+                <span class="tabular">2 planned</span>
             </div>
 
             <!-- Compact Planned Tiles -->
-            <article class="bento-card compact-tile muted span-4" data-status="planned" data-tags="citation references bibtex ieee apa mla">
-                <div class="tile-top">
-                    <span class="badge">Planned</span>
-                    <span class="tile-meta">References</span>
-                </div>
-                <h3>Citation Generator</h3>
-                <p>Generate IEEE, APA, and BibTeX references from DOIs or paper titles in one click.</p>
-            </article>
-
-            <article class="bento-card compact-tile muted span-4" data-status="planned" data-tags="text analytics word counter characters reading time">
+            <article class="bento-card compact-tile muted span-6" data-status="planned" data-tags="text analytics word counter characters reading time">
                 <div class="tile-top">
                     <span class="badge">Planned</span>
                     <span class="tile-meta">Writing</span>
@@ -217,7 +218,7 @@
                 <p>Word counts, character limits, and quick readability metrics for report abstracts.</p>
             </article>
 
-            <article class="bento-card compact-tile muted span-4" data-status="planned" data-tags="image processor resize crop compress format">
+            <article class="bento-card compact-tile muted span-6" data-status="planned" data-tags="image processor resize crop compress format">
                 <div class="tile-top">
                     <span class="badge">Planned</span>
                     <span class="tile-meta">Imaging</span>

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Synapse — Citation Generator</title>
+    <meta name="description" content="Auto-fetch citations by DOI or PubMed ID and export IEEE, Vancouver, APA, MLA, BibTeX, RIS, or clean A4 PDF reference lists.">
+    <meta name="theme-color" content="#111827">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Synapse — Citation Generator">
+    <meta property="og:description" content="Fast DOI & PubMed citation lookup with search, saved lists, and PDF/BibTeX/RIS export.">
+    <link rel="manifest" href="../../manifest.json">
+    <link rel="apple-touch-icon" href="../../asset/logo/logo-icon.svg">
+    <link rel="icon" type="image/svg+xml" href="../../asset/logo/logo-icon.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../shared/css/theme.css">
+    <link rel="stylesheet" href="../../shared/css/layout.css">
+    <link rel="stylesheet" href="./citations.css">
+    <script src="../../shared/js/theme-toggle.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+</head>
+<body>
+
+    <header class="app-topbar">
+        <div class="topbar-left">
+            <a href="../../index.html" class="brand-mark">
+                <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                    <rect class="logo-bg" width="32" height="32" rx="8"/>
+                    <path class="logo-stroke" d="M8.5 21.5C11.5 21.5 13 10.5 16 10.5C19 10.5 20.5 21.5 23.5 21.5" stroke-width="2.1" stroke-linecap="round"/>
+                    <circle class="logo-node" cx="8.5" cy="21.5" r="2.2"/>
+                    <circle class="logo-node" cx="23.5" cy="21.5" r="2.2"/>
+                    <circle class="logo-accent" cx="16" cy="10.5" r="2.3"/>
+                </svg>
+                <span>Synapse</span>
+            </a>
+            <span class="crumb-sep">/</span>
+            <span class="crumb-current">Citations</span>
+        </div>
+
+        <nav class="topbar-nav" aria-label="Primary tools">
+            <a href="../../index.html" class="nav-pill">Overview</a>
+            <a href="../visualizer/workspace.html?chart=scatter" class="nav-pill">Data Visualizer</a>
+            <a href="../pdf-studio/index.html" class="nav-pill">PDF Studio</a>
+            <a href="./index.html" class="nav-pill active">Citations</a>
+            <a href="../coverpage/index.html" class="nav-pill">Cover Page</a>
+        </nav>
+
+        <div class="topbar-right">
+            <div class="theme-segmented" role="group" aria-label="Theme">
+                <button type="button" class="theme-seg-btn" data-theme-choice="light" title="Light mode">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                </button>
+                <button type="button" class="theme-seg-btn" data-theme-choice="dark" title="Dark mode">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="page-shell cite-shell">
+
+        <header class="cite-header">
+            <div>
+                <h1>Citation Generator</h1>
+                <p>Auto-fetch via DOI or PubMed ID, save bibliographies locally, search, and export PDF / BibTeX / RIS.</p>
+            </div>
+            <div class="segmented cite-style-bar" id="styleSwitcher" role="tablist" aria-label="Citation style">
+                <button type="button" class="seg-btn active" data-style="ieee">IEEE</button>
+                <button type="button" class="seg-btn" data-style="vancouver">Vancouver</button>
+                <button type="button" class="seg-btn" data-style="apa">APA 7th</button>
+                <button type="button" class="seg-btn" data-style="mla">MLA 9th</button>
+                <button type="button" class="seg-btn" data-style="bibtex">BibTeX</button>
+            </div>
+        </header>
+
+        <p id="citeStatus" class="status-banner hidden"></p>
+
+        <section class="cite-grid">
+
+            <!-- LEFT CARD: AUTO-FETCH + MANUAL FORM + LIVE PREVIEW -->
+            <div class="bento-card stack-card">
+                <div class="section-bar">
+                    <span class="section-title">1. Lookup or Enter Source</span>
+                    <button type="button" id="clearFormBtn" class="btn btn-sm btn-ghost">Clear</button>
+                </div>
+
+                <div class="lookup-row">
+                    <input id="lookupInput" type="text" placeholder="Paste DOI (10.1038/...) or PubMed ID">
+                    <button type="button" id="fetchBtn" class="btn btn-primary">Auto-Fetch</button>
+                </div>
+
+                <div class="divider"></div>
+
+                <form id="citeForm" class="cite-form-grid" onsubmit="return false;">
+                    <div class="field-row-2">
+                        <div class="field">
+                            <label for="citeType">Source Type</label>
+                            <select id="citeType">
+                                <option value="journal" selected>Journal Article</option>
+                                <option value="conference">Conference Paper</option>
+                                <option value="book">Book</option>
+                                <option value="thesis">Thesis / Report</option>
+                                <option value="website">Website</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="citeYear">Year</label>
+                            <input id="citeYear" type="text" placeholder="e.g. 2025">
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="citeTitle">Title</label>
+                        <input id="citeTitle" type="text" placeholder="Paper, book, or report title">
+                    </div>
+
+                    <div class="field">
+                        <label for="citeAuthors">Authors (semicolon or comma separated)</label>
+                        <input id="citeAuthors" type="text" placeholder="e.g. Jane Doe; John Smith">
+                    </div>
+
+                    <div class="field">
+                        <label for="citeJournal">Journal / Conference</label>
+                        <input id="citeJournal" type="text" placeholder="e.g. IEEE Trans. Biomed. Eng.">
+                    </div>
+
+                    <div class="field-row-3">
+                        <div class="field">
+                            <label for="citeVolume">Volume</label>
+                            <input id="citeVolume" type="text" placeholder="Vol">
+                        </div>
+                        <div class="field">
+                            <label for="citeIssue">Issue</label>
+                            <input id="citeIssue" type="text" placeholder="No.">
+                        </div>
+                        <div class="field">
+                            <label for="citePages">Pages</label>
+                            <input id="citePages" type="text" placeholder="12-20">
+                        </div>
+                    </div>
+
+                    <div class="field-row-2">
+                        <div class="field">
+                            <label for="citePublisher">Publisher</label>
+                            <input id="citePublisher" type="text" placeholder="Optional">
+                        </div>
+                        <div class="field">
+                            <label for="citeDoi">DOI</label>
+                            <input id="citeDoi" type="text" placeholder="10.xxxx/...">
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="citeUrl">URL (optional)</label>
+                        <input id="citeUrl" type="text" placeholder="https://...">
+                    </div>
+                </form>
+
+                <div class="divider"></div>
+
+                <span class="section-title">Live Preview</span>
+                <pre id="livePreview" class="preview-box muted">Enter a DOI, PubMed ID, or fill in the fields above to preview your citation.</pre>
+
+                <div class="btn-row">
+                    <button type="button" id="addRefBtn" class="btn btn-primary">Save to Reference List</button>
+                    <button type="button" id="copySingleBtn" class="btn btn-outline">Copy Citation</button>
+                </div>
+            </div>
+
+            <!-- RIGHT CARD: SAVED REFERENCE LIST + SEARCH + EXPORT -->
+            <div class="bento-card stack-card">
+                <div class="section-bar">
+                    <span class="section-title">2. Saved Reference List</span>
+                    <span id="refCount" class="badge tabular">0 refs</span>
+                </div>
+
+                <div class="project-row">
+                    <select id="projectSelect" aria-label="Reference list"></select>
+                    <button type="button" id="newProjectBtn" class="btn btn-sm btn-outline">+ New List</button>
+                </div>
+
+                <div class="search-sort-row">
+                    <input id="refSearch" type="text" placeholder="Search saved references...">
+                    <select id="sortSelect" aria-label="Sort references">
+                        <option value="added">Order Added</option>
+                        <option value="alpha">Author A–Z</option>
+                        <option value="year">Newest Year</option>
+                    </select>
+                </div>
+
+                <div id="refList" class="ref-list"></div>
+
+                <div class="divider"></div>
+
+                <div class="btn-row">
+                    <button type="button" id="copyAllBtn" class="btn btn-sm btn-primary">Copy All</button>
+                    <button type="button" id="exportPdfBtn" class="btn btn-sm btn-outline">Export PDF</button>
+                    <button type="button" id="exportBibBtn" class="btn btn-sm btn-outline">.bib</button>
+                    <button type="button" id="exportRisBtn" class="btn btn-sm btn-outline">.ris</button>
+                    <button type="button" id="exportTxtBtn" class="btn btn-sm btn-outline">.txt</button>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="./js/fetchers.js"></script>
+    <script src="./js/formatters.js"></script>
+    <script src="./js/citations.js"></script>
+</body>
+</html>
