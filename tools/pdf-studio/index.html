@@ -136,7 +136,10 @@
                         <button type="button" class="seg-btn" data-lp-preset="4-up">4-up Grid</button>
                     </div>
 
-                    <button type="button" id="exportLayoutPdfBtn" class="btn btn-sm btn-primary">Export Layout PDF</button>
+                    <div class="org-action-group">
+                        <button type="button" id="sendLayoutToOrgBtn" class="btn btn-sm btn-outline">Send to Organize</button>
+                        <button type="button" id="exportLayoutPdfBtn" class="btn btn-sm btn-primary">Export Layout PDF</button>
+                    </div>
                 </div>
 
                 <div class="layout-sub-bar">
@@ -274,22 +277,42 @@
                     </div>
                     <div class="field-row-2">
                         <div class="field">
-                            <label for="sigPageSelect">Stamp on Page</label>
-                            <select id="sigPageSelect">
+                            <label for="sigTargetMode">Apply to Pages</label>
+                            <select id="sigTargetMode">
+                                <option value="current" selected>Previewed Page Only</option>
                                 <option value="first">First Page</option>
-                                <option value="last" selected>Last Page</option>
+                                <option value="last">Last Page</option>
+                                <option value="all">All Pages</option>
+                                <option value="range">Custom Range (e.g. 1, 3-5)</option>
                             </select>
                         </div>
                         <div class="field">
-                            <label for="sigPosSelect">Placement</label>
-                            <select id="sigPosSelect">
-                                <option value="bottom-right" selected>Bottom Right</option>
-                                <option value="bottom-center">Bottom Center</option>
-                                <option value="bottom-left">Bottom Left</option>
-                            </select>
+                            <label for="sigSizeRange">Size: <strong id="sigSizeVal">24</strong>%</label>
+                            <input id="sigSizeRange" type="range" min="10" max="55" step="1" value="24">
                         </div>
                     </div>
+                    <div id="sigRangeWrap" class="field hidden">
+                        <label for="sigPageRangeInput">Custom Page Range</label>
+                        <input id="sigPageRangeInput" type="text" placeholder="e.g. 1, 3-5">
+                    </div>
                     <label class="toggle-inline"><input type="checkbox" id="sigDateToggle"> Include today's date below signature</label>
+
+                    <div class="sig-place-bar">
+                        <button type="button" id="sigLoadPreviewBtn" class="btn btn-sm btn-outline">Load Page Preview</button>
+                        <div class="sig-pager">
+                            <button type="button" id="sigPrevPageBtn" class="btn btn-sm btn-outline">&larr;</button>
+                            <span id="sigPageLabel" class="muted-text tabular">Page 1 / 1</span>
+                            <button type="button" id="sigNextPageBtn" class="btn btn-sm btn-outline">&rarr;</button>
+                        </div>
+                    </div>
+
+                    <div id="sigPreviewStage" class="sig-preview-stage hidden">
+                        <img id="sigPreviewImg" alt="Signature placement preview" draggable="false">
+                        <div id="sigOverlayBox" class="sig-overlay-box hidden" title="Drag anywhere on the page">
+                            <img id="sigOverlayImg" alt="Signature" draggable="false">
+                            <span id="sigOverlayDate" class="sig-overlay-date hidden"></span>
+                        </div>
+                    </div>
 
                     <div class="divider"></div>
                     <button type="button" id="applyPolishBtn" class="btn btn-primary full-width">Apply &amp; Download Polished PDF</button>

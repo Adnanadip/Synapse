@@ -18,9 +18,13 @@
   let toolPdfPages = 0;
   let toolPdfName = 'document.pdf';
 
-  // Signature pad state
+  // Signature pad & drag-placement state
   let sigDataUrl = '';
   let sigDirty = false;
+  let sigPreviewBytes = null;
+  let sigPreviewTotal = 0;
+  let sigPreviewPage = 1;
+  let sigPlacement = { xNorm: 0.62, yNorm: 0.80, wNorm: 0.24 };
 
   function setStatus(msg, isError = false) {
     const el = $('#studioStatus');
@@ -386,12 +390,19 @@
         const dateText = $('#sigDateToggle').checked ? new Date().toLocaleDateString() : '';
         const pngUrl = sigDataUrl || (sigDirty ? $('#sigCanvas').toDataURL('image/png') : '');
         if (pngUrl || dateText) {
+          const mode = $('#sigTargetMode').value;
+          let pageIndices = null;
+          if (mode === 'current') pageIndices = [Math.max(0, sigPreviewPage - 1)];
+          else if (mode === 'first') pageIndices = [0];
+          else if (mode === 'last') pageIndices = [src.count - 1];
+          else if (mode === 'all') pageIndices = Array.from({ length: src.count }, (_, i) => i);
+          else if (mode === 'range') pageIndices = Core.parsePageRanges($('#sigPageRangeInput').value, src.count);
+
           bytes = await Core.stampSignature(bytes, {
             sigDataUrl: pngUrl,
             dateText,
-            page: $('#sigPageSelect').value,
-            position: $('#sigPosSelect').value,
-            width: 140
+            pageIndices,
+            customPlacement: sigPlacement
           });
         }
       }
@@ -424,18 +435,96 @@
     if (!drawing) return;
     const p = sigPt(e); sigCtx.lineTo(p.x, p.y); sigCtx.stroke();
   });
-  window.addEventListener('pointerup', () => { drawing = false; });
+  const syncSigOverlay = () => {
+    const box = $('#sigOverlayBox');
+    const img = $('#sigOverlayImg');
+    const dateEl = $('#sigOverlayDate');
+    const pngUrl = sigDataUrl || (sigDirty ? $('#sigCanvas').toDataURL('image/png') : '');
+    const showDate = $('#sigDateToggle').checked;
+    box.classList.toggle('hidden', !pngUrl && !showDate);
+    if (pngUrl) { img.src = pngUrl; img.classList.remove('hidden'); }
+    else img.classList.add('hidden');
+    if (showDate) { dateEl.textContent = new Date().toLocaleDateString(); dateEl.classList.remove('hidden'); }
+    else dateEl.classList.add('hidden');
+    box.style.left = `${(sigPlacement.xNorm * 100).toFixed(2)}%`;
+    box.style.top = `${(sigPlacement.yNorm * 100).toFixed(2)}%`;
+    box.style.width = `${(sigPlacement.wNorm * 100).toFixed(2)}%`;
+  };
+
+  window.addEventListener('pointerup', () => {
+    if (drawing) { drawing = false; syncSigOverlay(); }
+  });
   $('#clearSigBtn').addEventListener('click', () => {
     sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
     sigDirty = false; sigDataUrl = '';
+    syncSigOverlay();
   });
   $('#sigUploadInput').addEventListener('change', () => {
     const file = $('#sigUploadInput').files[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => { sigDataUrl = reader.result; sigDirty = false; setStatus('Signature image ready.'); };
+    reader.onload = () => { sigDataUrl = reader.result; sigDirty = false; syncSigOverlay(); setStatus('Signature image ready.'); };
     reader.readAsDataURL(file);
   });
+
+  $('#sigTargetMode').addEventListener('change', e => {
+    $('#sigRangeWrap').classList.toggle('hidden', e.target.value !== 'range');
+  });
+  $('#sigSizeRange').addEventListener('input', e => {
+    sigPlacement.wNorm = Number(e.target.value) / 100;
+    $('#sigSizeVal').textContent = e.target.value;
+    syncSigOverlay();
+  });
+  $('#sigDateToggle').addEventListener('change', syncSigOverlay);
+
+  async function renderSigPreviewPage(pageNum) {
+    try {
+      if (!sigPreviewBytes) {
+        const src = await ensureToolBytes();
+        sigPreviewBytes = src.bytes;
+        sigPreviewTotal = src.count;
+      }
+      sigPreviewPage = Math.max(1, Math.min(sigPreviewTotal, pageNum));
+      const doc = await Render.openPdf(sigPreviewBytes);
+      const url = await Render.renderPageToDataUrl(doc, sigPreviewPage, 0.9, 'image/jpeg', 0.86);
+      $('#sigPreviewImg').src = url;
+      $('#sigPreviewStage').classList.remove('hidden');
+      $('#sigPageLabel').textContent = `Page ${sigPreviewPage} / ${sigPreviewTotal}`;
+      syncSigOverlay();
+    } catch (err) {
+      setStatus(err.message || 'Load a PDF first to preview signature placement.', true);
+    }
+  }
+  $('#sigLoadPreviewBtn').addEventListener('click', () => { sigPreviewBytes = null; renderSigPreviewPage(1); });
+  $('#sigPrevPageBtn').addEventListener('click', () => { if (sigPreviewTotal) renderSigPreviewPage(sigPreviewPage - 1); });
+  $('#sigNextPageBtn').addEventListener('click', () => { if (sigPreviewTotal) renderSigPreviewPage(sigPreviewPage + 1); });
+
+  // Drag signature box freely anywhere on preview page (Pointer Events)
+  let sigDrag = null;
+  $('#sigOverlayBox').addEventListener('pointerdown', e => {
+    const stageRect = $('#sigPreviewStage').getBoundingClientRect();
+    sigDrag = {
+      startX: e.clientX,
+      startY: e.clientY,
+      stageW: stageRect.width,
+      stageH: stageRect.height,
+      origX: sigPlacement.xNorm,
+      origY: sigPlacement.yNorm
+    };
+    e.preventDefault();
+    try { $('#sigOverlayBox').setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  $('#sigOverlayBox').addEventListener('pointermove', e => {
+    if (!sigDrag) return;
+    const dx = (e.clientX - sigDrag.startX) / sigDrag.stageW;
+    const dy = (e.clientY - sigDrag.startY) / sigDrag.stageH;
+    sigPlacement.xNorm = Math.max(0, Math.min(1 - sigPlacement.wNorm, sigDrag.origX + dx));
+    sigPlacement.yNorm = Math.max(0, Math.min(0.95, sigDrag.origY + dy));
+    $('#sigOverlayBox').style.left = `${(sigPlacement.xNorm * 100).toFixed(2)}%`;
+    $('#sigOverlayBox').style.top = `${(sigPlacement.yNorm * 100).toFixed(2)}%`;
+  });
+  $('#sigOverlayBox').addEventListener('pointerup', () => { sigDrag = null; });
+  $('#sigOverlayBox').addEventListener('pointercancel', () => { sigDrag = null; });
 
   // Layout Builder Wiring
   Layout.init({
@@ -457,6 +546,21 @@
   document.querySelectorAll('button[data-lp-preset]').forEach(btn => {
     btn.addEventListener('click', () => Layout.applyPreset(btn.dataset.lpPreset));
   });
+  $('#sendLayoutToOrgBtn').addEventListener('click', async () => {
+    const activePages = Layout.getPages();
+    if (!activePages.length) return setStatus('Add at least one image to the A4 Layout Builder first.', true);
+    showLoading('SENDING TO ORGANIZE...');
+    try {
+      const bytes = await Core.buildLayoutPdf(activePages);
+      await ingestPdfBytes(bytes, `Layout_${activePages.length}p.pdf`, false);
+      sigPreviewBytes = null;
+      switchMode('organize');
+      setStatus(`Added ${activePages.length} laid-out A4 page(s) to Organize & Merge.`);
+    } catch (err) {
+      setStatus(err.message || 'Could not send layout pages.', true);
+    } finally { hideLoading(); }
+  });
+
   $('#exportLayoutPdfBtn').addEventListener('click', async () => {
     const activePages = Layout.getPages();
     if (!activePages.length) return setStatus('Add at least one image to the A4 Layout Builder first.', true);
