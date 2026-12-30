@@ -1,39 +1,37 @@
+/* Synapse Hub — Search & Status Filter */
 document.addEventListener('DOMContentLoaded', () => {
-
     const searchInput = document.getElementById('toolSearch');
-    const utilityCards = document.querySelectorAll('.utility-card');
+    const filterGroup = document.getElementById('statusFilter');
+    const cards = document.querySelectorAll('#toolGrid article[data-status]');
+    let statusFilter = 'all';
 
-    searchInput.addEventListener('input', (e) => {
-        const searchTerm = e.target.value.toLowerCase().trim();
-
-        utilityCards.forEach(card => {
-
-            const title = card.querySelector('h2').textContent.toLowerCase();
-            const description = card.querySelector('p').textContent.toLowerCase();
-            const tags = card.getAttribute('data-tags').toLowerCase();
-
-            if (title.includes(searchTerm) || description.includes(searchTerm) || tags.includes(searchTerm)) {
-
-                card.style.display = 'flex'; 
-
-            } else {
-
-                card.style.display = 'none';
-
-            }
-
+    function applyFilters() {
+        const term = (searchInput ? searchInput.value : '').toLowerCase().trim();
+        cards.forEach(card => {
+            const matchesStatus = statusFilter === 'all' || card.dataset.status === statusFilter;
+            const haystack = `${card.textContent} ${card.dataset.tags || ''}`.toLowerCase();
+            const matchesTerm = !term || haystack.includes(term);
+            card.style.display = (matchesStatus && matchesTerm) ? '' : 'none';
         });
+    }
 
-    });
+    if (searchInput) {
+        searchInput.addEventListener('input', applyFilters);
+        document.addEventListener('keydown', e => {
+            if (e.key === '/' && document.activeElement !== searchInput && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+                e.preventDefault();
+                searchInput.focus();
+            }
+        });
+    }
 
-    document.addEventListener('keydown', (e) => {
-
-        if (e.key === '/' && document.activeElement !== searchInput) {
-
-            e.preventDefault();
-            searchInput.focus();
-
-        }
-        
-    });
+    if (filterGroup) {
+        filterGroup.addEventListener('click', e => {
+            const btn = e.target.closest('.seg-btn');
+            if (!btn) return;
+            statusFilter = btn.dataset.filter;
+            filterGroup.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+            applyFilters();
+        });
+    }
 });

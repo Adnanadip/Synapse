@@ -55,12 +55,16 @@ window.SynapseViz.Builders = (() => {
           });
           summaryHtml = `<span class="stat-pill">${reg.eq}</span><span class="stat-pill">R² = <strong>${reg.r2.toFixed(4)}</strong></span><span class="stat-pill">RMSE = <strong>${reg.rmse.toFixed(3)}</strong></span>`;
           if (state.showEqOnChart) {
+            const isLight = state.canvasMode === 'light';
             layout.annotations = (layout.annotations || []).concat([{
-              xref: 'paper', yref: 'paper', x: 0.02, y: 0.96, showarrow: false,
-              text: `<b>${reg.eq}</b><br>R² = ${reg.r2.toFixed(4)} | RMSE = ${reg.rmse.toFixed(3)}`,
-              align: 'left', font: { size: 11, color: canvas.text },
-              bgcolor: canvas.mode === 'light' ? 'rgba(255,255,255,0.88)' : 'rgba(18,20,23,0.85)',
-              bordercolor: '#FFC72C', borderwidth: 1, borderpad: 6
+              xref: 'paper', yref: 'paper', x: 0.98, xanchor: 'right', y: 0.96, yanchor: 'top', showarrow: false,
+              text: `<b>${reg.eq}</b><br>R² = ${reg.r2.toFixed(4)}  ·  RMSE = ${reg.rmse.toFixed(3)}`,
+              align: 'right',
+              font: { size: 11, color: isLight ? '#0F172A' : '#F1F5F9', family: 'JetBrains Mono, monospace' },
+              bgcolor: isLight ? 'rgba(255,255,255,0.95)' : 'rgba(18,24,33,0.92)',
+              bordercolor: isLight ? '#CBD5E1' : '#334155',
+              borderwidth: 1,
+              borderpad: 8
             }]);
           }
         }
