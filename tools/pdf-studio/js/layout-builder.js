@@ -161,9 +161,15 @@ window.SynapsePDF.LayoutBuilder = (() => {
     const itemsHtml = items.map(it => {
       const cssF = window.SynapsePDF.Filters.cssFilter(it.filter);
       const isSel = it.id === selectedId;
+      const rot = ((it.rotation || 0) % 360 + 360) % 360;
+      const swapped = rot === 90 || rot === 270;
+      // Scale inner rotated container proportionally so 90°/270° preview matches exported PDF
+      const innerStyle = swapped
+        ? `position:absolute;left:50%;top:50%;width:${((it.h / (it.w * A4_RATIO)) * 100).toFixed(2)}%;height:${(((it.w * A4_RATIO) / it.h) * 100).toFixed(2)}%;transform:translate(-50%,-50%) rotate(${rot}deg);`
+        : `transform:rotate(${rot}deg);`;
       return `<div class="a4-item${isSel ? ' selected' : ''}" data-item-id="${it.id}"
         style="left:${(it.x * 100).toFixed(3)}%;top:${(it.y * 100).toFixed(3)}%;width:${(it.w * 100).toFixed(3)}%;height:${(it.h * 100).toFixed(3)}%;z-index:${it.z || 1};">
-        <div class="a4-item-inner" style="transform:rotate(${it.rotation || 0}deg);">
+        <div class="a4-item-inner" style="${innerStyle}">
           <img src="${it.src}" alt="${it.name || 'Image'}" draggable="false" style="filter:${cssF};">
         </div>
         ${isSel ? `
@@ -222,13 +228,14 @@ window.SynapsePDF.LayoutBuilder = (() => {
         const sel = findSelected();
         if (!sel) return;
         sel.rotation = ((sel.rotation || 0) + 90) % 360;
-        // Swap effective w/h preserving center
+        // Swap effective w/h proportionally preserving center
         const cx = sel.x + sel.w / 2;
         const cy = sel.y + sel.h / 2;
-        const physW = sel.w * A4_RATIO;
-        const physH = sel.h;
-        sel.w = Math.min(0.92, physH / A4_RATIO);
-        sel.h = Math.min(0.92, physW);
+        const rawW = sel.h / A4_RATIO;
+        const rawH = sel.w * A4_RATIO;
+        const fit = Math.min(1, 0.92 / Math.max(rawW, rawH));
+        sel.w = rawW * fit;
+        sel.h = rawH * fit;
         sel.x = Math.max(0, Math.min(1 - sel.w, cx - sel.w / 2));
         sel.y = Math.max(0, Math.min(1 - sel.h, cy - sel.h / 2));
         render();

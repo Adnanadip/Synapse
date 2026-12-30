@@ -125,12 +125,14 @@ window.SynapsePDF.Core = (() => {
           const scale = Math.min(pw / srcW, ph / srcH);
           const dw = embedded.width * scale;
           const dh = embedded.height * scale;
+          // pdf-lib drawPage rotates CCW; convert CSS CW rotation angle
+          const ccw = (360 - rot) % 360;
           let x = (pw - dw) / 2;
           let y = (ph - dh) / 2;
-          if (rot === 90) { x = (pw + dh) / 2; y = (ph - dw) / 2; }
-          else if (rot === 180) { x = (pw + dw) / 2; y = (ph + dh) / 2; }
-          else if (rot === 270) { x = (pw - dh) / 2; y = (ph + dw) / 2; }
-          page.drawPage(embedded, { x, y, width: dw, height: dh, rotate: degrees(rot) });
+          if (ccw === 90) { x = (pw + dh) / 2; y = (ph - dw) / 2; }
+          else if (ccw === 180) { x = (pw + dw) / 2; y = (ph + dh) / 2; }
+          else if (ccw === 270) { x = (pw - dh) / 2; y = (ph + dw) / 2; }
+          page.drawPage(embedded, { x, y, width: dw, height: dh, rotate: degrees(ccw) });
         } else {
           const [copied] = await outDoc.copyPages(srcDoc, [item.pageIndex]);
           if (rot !== 0) {
