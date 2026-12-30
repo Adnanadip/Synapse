@@ -219,27 +219,51 @@ window.SynapsePDF.Core = (() => {
     const { PDFDocument, StandardFonts, rgb } = ensureLib();
     const doc = await PDFDocument.load(bytes);
     const pages = doc.getPages();
-    const idx = opts.page === 'first' ? 0 : (opts.page === 'last' ? pages.length - 1 : Math.max(0, Math.min(pages.length - 1, (parseInt(opts.page, 10) || 1) - 1)));
-    const page = pages[idx];
-    const { width } = page.getSize();
-    const pos = opts.position || 'bottom-right';
-    const sigW = Number(opts.width) || 140;
+    const total = pages.length;
 
-    let drawX = width - sigW - 42;
-    if (pos === 'bottom-left') drawX = 42;
-    else if (pos === 'bottom-center') drawX = (width - sigW) / 2;
-    const drawY = 58;
+    // Support multiple target pages via opts.pageIndices (0-based), fallback to single opts.page
+    let targets = [];
+    if (Array.isArray(opts.pageIndices) && opts.pageIndices.length) {
+      targets = opts.pageIndices.filter(i => i >= 0 && i < total);
+    } else if (opts.page === 'all') {
+      targets = pages.map((_, i) => i);
+    } else {
+      const idx = opts.page === 'first' ? 0 : (opts.page === 'last' ? total - 1 : Math.max(0, Math.min(total - 1, (parseInt(opts.page, 10) || 1) - 1)));
+      targets = [idx];
+    }
 
-    if (opts.sigDataUrl) {
-      const png = await doc.embedPng(opts.sigDataUrl);
-      const ratio = png.height / png.width;
-      const sigH = sigW * ratio;
-      page.drawImage(png, { x: drawX, y: drawY, width: sigW, height: sigH });
-    }
-    if (opts.dateText) {
-      const font = await doc.embedFont(StandardFonts.Helvetica);
-      page.drawText(opts.dateText, { x: drawX, y: drawY - 14, size: 9, font, color: rgb(0.2, 0.23, 0.28) });
-    }
+    const png = opts.sigDataUrl ? await doc.embedPng(opts.sigDataUrl) : null;
+    const font = opts.dateText ? await doc.embedFont(StandardFonts.Helvetica) : null;
+
+    targets.forEach(idx => {
+      const page = pages[idx];
+      const { width, height } = page.getSize();
+      let drawX, drawY, sigW, sigH = 0;
+
+      if (opts.customPlacement) {
+        const cp = opts.customPlacement;
+        sigW = cp.wNorm * width;
+        if (png) sigH = sigW * (png.height / png.width);
+        else sigH = sigW * 0.3;
+        drawX = cp.xNorm * width;
+        drawY = height - (cp.yNorm * height) - sigH;
+      } else {
+        const pos = opts.position || 'bottom-right';
+        sigW = Number(opts.width) || 140;
+        if (png) sigH = sigW * (png.height / png.width);
+        drawX = width - sigW - 42;
+        if (pos === 'bottom-left') drawX = 42;
+        else if (pos === 'bottom-center') drawX = (width - sigW) / 2;
+        drawY = 58;
+      }
+
+      if (png) {
+        page.drawImage(png, { x: drawX, y: drawY, width: sigW, height: sigH });
+      }
+      if (font && opts.dateText) {
+        page.drawText(opts.dateText, { x: drawX, y: Math.max(8, drawY - 13), size: 9, font, color: rgb(0.2, 0.23, 0.28) });
+      }
+    });
 
     return doc.save();
   }
