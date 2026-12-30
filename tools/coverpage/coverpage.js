@@ -36,11 +36,24 @@
 
     };
 
-    const DEFAULT_LOGO_SRC = './asset/frontPage/buetLogo.jpg';
+    const DEFAULT_LOGO_SRC = '../../asset/frontPage/buetLogo.jpg';
 
     let currentLogoSrc = DEFAULT_LOGO_SRC;
     let currentAccentColor = '#a11f24';
-    let fileNameTouched = false; 
+    let currentBgSrc = '';
+    let currentBgOpacity = 0.15;
+    let currentBgSizeMode = 'cover';
+    let groupMembers = [
+        { name: '', roll: '' },
+        { name: '', roll: '' }
+    ];
+    let fileNameTouched = false;
+    let renderTimer = null;
+
+    const scheduleRender = (delay = 60) => {
+        clearTimeout(renderTimer);
+        renderTimer = setTimeout(render, delay);
+    };
 
 
     const el = (id) => document.getElementById(id);
@@ -119,7 +132,24 @@
         el('customDepartmentBlock').classList.toggle('hidden', el('department').value !== 'Custom');
         el('customFileTypeBlock').classList.toggle('hidden', el('fileType').value !== 'Custom');
         el('customTitleLabelBlock').classList.toggle('hidden', el('titleLabel').value !== 'Custom');
-        el('groupBlock').classList.toggle('hidden', !el('isGroup').checked);
+        const isGroup = el('isGroup').checked;
+        const groupMode = el('groupMode').value;
+        el('groupBlock').classList.toggle('hidden', !isGroup);
+        el('groupRollsBlock').classList.toggle('hidden', groupMode !== 'rolls');
+        el('groupMembersBlock').classList.toggle('hidden', groupMode !== 'members');
+        el('bgControlsBlock').classList.toggle('hidden', !currentBgSrc);
+    }
+
+    function renderMemberEditor() {
+        const list = el('memberList');
+        if (!list) return;
+        list.innerHTML = groupMembers.map((m, idx) => `
+            <div class="member-row" data-idx="${idx}">
+                <input type="text" class="member-name" placeholder="Lab mate name" value="${escapeHtml(m.name)}">
+                <input type="text" class="member-roll" placeholder="Roll / ID" value="${escapeHtml(m.roll)}">
+                <button type="button" class="member-del" data-del="${idx}" title="Remove">&times;</button>
+            </div>
+        `).join('');
     }
 
 
@@ -147,8 +177,12 @@
             : titleLabelRaw;
 
         const isGroup = el('isGroup').checked;
-        const rolls = isGroup
+        const groupMode = el('groupMode').value;
+        const rolls = isGroup && groupMode === 'rolls'
             ? el('groupRolls').value.split(',').map((s) => s.trim()).filter(Boolean)
+            : [];
+        const members = isGroup && groupMode === 'members'
+            ? groupMembers.filter((m) => (m.name && m.name.trim()) || (m.roll && m.roll.trim()))
             : [];
         const rollsPerRow = Math.max(1, Math.min(8, parseInt(el('rollsPerRow').value, 10) || 5));
 
@@ -168,12 +202,17 @@
             studentId: el('studentId').value.trim(),
             section: el('section').value.trim(),
             isGroup,
+            groupMode,
             rolls,
+            members,
             rollsPerRow,
             datePerformance: el('datePerformance').value,
             dateSubmission: el('dateSubmission').value,
             includeCredit: el('includeCredit').checked,
             accentColor: currentAccentColor,
+            bgSrc: currentBgSrc,
+            bgOpacity: currentBgOpacity,
+            bgSizeMode: currentBgSizeMode,
         };
     }
 
@@ -189,7 +228,21 @@
         return `<table class="pf-roll-table">${rows}</table>`;
     }
 
+    function renderMemberTable(members) {
+        if (!members.length) return '';
+        const rows = members.map((m) => `<tr><td>${escapeHtml(m.name || '—')}</td><td>${escapeHtml(m.roll || '—')}</td></tr>`).join('');
+        return `<table class="pf-member-table"><thead><tr><th>Name</th><th>Student ID</th></tr></thead><tbody>${rows}</tbody></table>`;
+    }
+
     function buildPreviewHtml(data) {
+        const bgLayer = data.bgSrc
+            ? (() => {
+                const bgSize = data.bgSizeMode === 'tile' ? '180px auto' : data.bgSizeMode;
+                const bgRepeat = data.bgSizeMode === 'tile' ? 'repeat' : 'no-repeat';
+                return `<div class="pf-bg" style="background-image:url('${data.bgSrc}');background-size:${bgSize};background-repeat:${bgRepeat};opacity:${data.bgOpacity};"></div>`;
+            })()
+            : '';
+
         const accentBar = data.accentColor && data.accentColor !== 'none'
             ? `<div class="pf-accent" style="background:${data.accentColor}"></div>`
             : '';
@@ -204,38 +257,43 @@
             ? `${escapeHtml(data.fileType)} - ${escapeHtml(data.docNumber)}`
             : escapeHtml(data.fileType);
 
-        const rollTable = data.isGroup ? renderRollTable(data.rolls, data.rollsPerRow) : '';
+        const groupBlock = data.isGroup
+            ? (data.groupMode === 'members' ? renderMemberTable(data.members) : renderRollTable(data.rolls, data.rollsPerRow))
+            : '';
 
         const credit = data.includeCredit
             ? '<div class="pf-credit">Generated with Synapse</div>'
             : '';
 
         return `
+            ${bgLayer}
             ${accentBar}
-            <div class="pf-logo-wrap">${logo}</div>
-            <div class="pf-uni">${escapeHtml(data.instituteName)}</div>
-            ${data.department ? `<div class="pf-dept">Department of ${escapeHtml(data.department)}</div>` : ''}
-            ${(data.level || data.term) ? `<div class="pf-level">Level - ${escapeHtml(data.level)}&nbsp;&nbsp;&nbsp;Term - ${escapeHtml(data.term)}</div>` : ''}
-            ${courseLine ? `<div class="pf-course">${escapeHtml(courseLine)}</div>` : ''}
-            <hr class="pf-rule">
-            <div class="pf-doctype">${docTypeLine}</div>
-            <hr class="pf-rule pf-rule-thick">
-            <div class="pf-title"><span class="pf-title-label">${escapeHtml(data.titleLabel)}:</span> ${escapeHtml(data.titleText).toUpperCase() || '__________'}</div>
-            <hr class="pf-rule">
-            <div class="pf-submitted">
-                <div class="pf-submitted-label">Submitted by:</div>
-                <div class="pf-submitted-grid">
-                    <div class="pf-row"><span>Name</span><span>:</span><span>${escapeHtml(data.name) || '__________'}</span></div>
-                    <div class="pf-row"><span>Student ID</span><span>:</span><span>${escapeHtml(data.studentId) || '__________'}</span></div>
-                    <div class="pf-row"><span>Section</span><span>:</span><span>${escapeHtml(data.section) || '__________'}</span></div>
+            <div class="pf-content">
+                <div class="pf-logo-wrap">${logo}</div>
+                <div class="pf-uni">${escapeHtml(data.instituteName)}</div>
+                ${data.department ? `<div class="pf-dept">Department of ${escapeHtml(data.department)}</div>` : ''}
+                ${(data.level || data.term) ? `<div class="pf-level">Level - ${escapeHtml(data.level)}&nbsp;&nbsp;&nbsp;Term - ${escapeHtml(data.term)}</div>` : ''}
+                ${courseLine ? `<div class="pf-course">${escapeHtml(courseLine)}</div>` : ''}
+                <hr class="pf-rule">
+                <div class="pf-doctype">${docTypeLine}</div>
+                <hr class="pf-rule pf-rule-thick">
+                <div class="pf-title"><span class="pf-title-label">${escapeHtml(data.titleLabel)}:</span> ${escapeHtml(data.titleText).toUpperCase() || '__________'}</div>
+                <hr class="pf-rule">
+                <div class="pf-submitted">
+                    <div class="pf-submitted-label">Submitted by:</div>
+                    <div class="pf-submitted-grid">
+                        <div class="pf-row"><span>Name</span><span>:</span><span>${escapeHtml(data.name) || '__________'}</span></div>
+                        <div class="pf-row"><span>Student ID</span><span>:</span><span>${escapeHtml(data.studentId) || '__________'}</span></div>
+                        <div class="pf-row"><span>Section</span><span>:</span><span>${escapeHtml(data.section) || '__________'}</span></div>
+                    </div>
+                    ${groupBlock}
                 </div>
-                ${rollTable}
+                <div class="pf-dates">
+                    <div>Date of Performance: <strong>${formatDate(data.datePerformance)}</strong></div>
+                    <div>Date of Submission: <strong>${formatDate(data.dateSubmission)}</strong></div>
+                </div>
+                ${credit}
             </div>
-            <div class="pf-dates">
-                <div>Date of Performance: <strong>${formatDate(data.datePerformance)}</strong></div>
-                <div>Date of Submission: <strong>${formatDate(data.dateSubmission)}</strong></div>
-            </div>
-            ${credit}
         `;
     }
 
@@ -335,9 +393,73 @@
     });
 
 
+    // Map file type to sensible title label BEFORE form change listener renders
+    el('fileType').addEventListener('change', () => {
+        const mapped = TITLE_LABEL_MAP[el('fileType').value];
+        if (mapped) el('titleLabel').value = mapped;
+    });
+
+    // Background image upload, opacity, fit mode & remove
+    el('bgImageUpload').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+            currentBgSrc = reader.result;
+            render();
+        };
+        reader.readAsDataURL(file);
+    });
+
+    el('bgOpacity').addEventListener('input', (e) => {
+        currentBgOpacity = Math.max(0.05, Math.min(1, Number(e.target.value) / 100));
+        el('bgOpacityVal').textContent = e.target.value;
+        scheduleRender(25);
+    });
+
+    el('bgSizeMode').addEventListener('change', (e) => {
+        currentBgSizeMode = e.target.value;
+        render();
+    });
+
+    el('removeBgBtn').addEventListener('click', () => {
+        currentBgSrc = '';
+        el('bgImageUpload').value = '';
+        render();
+    });
+
+    // Group lab mate rows (Name + Roll)
+    el('addMemberBtn').addEventListener('click', () => {
+        groupMembers.push({ name: '', roll: '' });
+        renderMemberEditor();
+    });
+
+    el('memberList').addEventListener('input', (e) => {
+        const row = e.target.closest('.member-row');
+        if (!row) return;
+        const idx = Number(row.dataset.idx);
+        if (e.target.classList.contains('member-name')) groupMembers[idx].name = e.target.value;
+        if (e.target.classList.contains('member-roll')) groupMembers[idx].roll = e.target.value;
+        scheduleRender(60);
+    });
+
+    el('memberList').addEventListener('click', (e) => {
+        const btn = e.target.closest('.member-del');
+        if (!btn) return;
+        groupMembers.splice(Number(btn.dataset.del), 1);
+        renderMemberEditor();
+        render();
+    });
+
     const form = el('coverForm');
-    form.addEventListener('input', render);
-    form.addEventListener('change', render);
+    form.addEventListener('input', (e) => {
+        if (e.target.closest('#memberList') || e.target.id === 'bgOpacity') return;
+        scheduleRender(60);
+    });
+    form.addEventListener('change', (e) => {
+        if (e.target.id === 'bgImageUpload') return;
+        render();
+    });
 
     el('fileName').addEventListener('input', () => { fileNameTouched = true; });
 
@@ -354,6 +476,15 @@
         el('rollsPerRow').value = 5;
         currentLogoSrc = DEFAULT_LOGO_SRC;
         currentAccentColor = '#a11f24';
+        currentBgSrc = '';
+        currentBgOpacity = 0.15;
+        currentBgSizeMode = 'cover';
+        el('bgOpacity').value = 15;
+        el('bgOpacityVal').textContent = '15';
+        el('bgSizeMode').value = 'cover';
+        el('bgImageUpload').value = '';
+        groupMembers = [{ name: '', roll: '' }, { name: '', roll: '' }];
+        renderMemberEditor();
         document.querySelectorAll('#colorSwatches .swatch').forEach((s) => s.classList.remove('active'));
         document.querySelector('#colorSwatches .swatch[data-color="#a11f24"]').classList.add('active');
         fileNameTouched = false;
@@ -431,11 +562,6 @@
     });
 
     populateSelects();
-
-    el('fileType').addEventListener('change', () => {
-        const mapped = TITLE_LABEL_MAP[el('fileType').value];
-        if (mapped) el('titleLabel').value = mapped;
-    });
-
+    renderMemberEditor();
     render();
 })();

@@ -1,0 +1,64 @@
+tools list
+
+charts
+
+1. Scatter 
+2. Bubble
+3. Line charts 
+4. Multi axis charts
+5. Parallel Coordinates Plot
+6. pi chart or donut chart
+7. bar chart or column chars
+
+statistical distribution
+
+1. Box and Violin
+3. Histograms & Kernel Density Estimation (KDE)
+4. QQ Plots (Quantile-Quantile)
+
+biomedical and bioinformatics
+
+1. Volcano
+2. Kaplan-Meier Survival curves
+3. Manhattan Plots
+4. Sequence Logos
+
+Networks, Hierarchies & Flow
+
+1. Network Graphs
+2. Heatmaps with Dendrograms
+3. Sankey Diagrams
+4. Phylogenetic Trees
+
+dimmensionality reduction & textual 
+
+1. 2D / 3D PCA, t-SNE, and UMAP Plots
+2. Confusion Matrix Heatmaps
+3. Word Clouds & Frequency Trees
+4. Gantt Charts
+
+
+features:
+
+Hover and click: interact with points with the mouse to see their values.
+Zoom, pan and lasso: navigate the plot and select groups of points.
+Column and dataset picker: choose which columns and datasets to plot from the table view.
+Dynamic threshold sliders: adjust cutoffs live, such as fold-change or p-value.
+Colour changing: recolour any chart.
+Custom axis and heading titles: rename the title and axes.
+Data import: CSV, TSV, XLSX, JSON, FASTA and BIOM (v1), plus Newick for trees, with drag and drop.
+Live spreadsheet editor: create and edit tables and datasets directly in the app.
+Export: SVG, PDF, PNG and JPEG, with changeable DPI for the image formats.
+Example data: a “Load example” button and a template CSV for every chart.
+Data validation: automatic column-type detection and plain-language error messages.
+Basic stats overlays: regression with R², error bars, and significance stars.
+Publication export settings: background, figure size, fonts, line thickness, and copy to clipboard.
+Phone and tablet support: touch gestures and a layout that fits small screens.
+Data transforms: log, normalise, filter and sort inside the app.
+Reset view button: return to the full plot after zooming or panning.
+Paste from Excel or Sheets: paste cells directly, with auto-detected delimiters and decimal commas.
+Annotations: reference lines, shaded regions, text labels and arrows.
+Axis options: log scale, reversed axis, fixed range, tick format and grid toggle.
+Download results: export derived data such as significant genes, PCA scores or survival tables as CSV.
+Auto figure caption and stats summary: n, mean, SD, p-value and a ready-to-paste caption line.
+Share by link: encode the chart and its data in the URL, with no backend.

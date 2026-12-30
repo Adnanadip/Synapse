@@ -1,82 +1,63 @@
-/*AI generated CSS for Cover Page Gen*/
+/* Synapse Cover Page Generator — Refined Minimal Styles */
 
 body.generator-body {
     padding-bottom: 3rem;
 }
 
-.brand-link {
-    display: inline-flex;
-}
-
-.back-link {
-    color: var(--text-muted);
-    text-decoration: none;
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    border: 1px solid var(--border-tech);
-    padding: 0.5rem 0.9rem;
-    border-radius: 4px;
-    transition: all 0.2s ease;
-}
-
-.back-link:hover {
-    color: var(--text-primary);
-    border-color: var(--border-hover);
-}
-
 /* ---------- Tool Header ---------- */
 .tool-header {
     text-align: center;
-    margin-bottom: 2rem;
+    margin-bottom: 2.25rem;
 }
 
 .tool-header .tool-id {
     display: inline-block;
     font-family: var(--font-mono);
-    font-size: 0.7rem;
-    letter-spacing: 0.1em;
-    color: var(--text-muted);
-    border: 1px solid var(--border-tech);
-    border-radius: 4px;
-    padding: 0.25rem 0.6rem;
-    margin-bottom: 0.9rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-green);
+    border: 1px solid rgba(52, 211, 153, 0.3);
+    background-color: var(--accent-green-dim);
+    border-radius: var(--radius-pill);
+    padding: 0.22rem 0.65rem;
+    margin-bottom: 0.75rem;
 }
 
 .tool-header h1 {
-    font-size: 1.6rem;
+    font-size: clamp(1.4rem, 2.8vw, 1.85rem);
     font-weight: 600;
-    margin-bottom: 0.4rem;
+    letter-spacing: -0.025em;
+    margin-bottom: 0.35rem;
 }
 
 .tool-header p {
     color: var(--text-muted);
-    font-size: 0.95rem;
+    font-size: 0.92rem;
 }
 
 /* ---------- Layout ---------- */
 .generator-layout {
     display: grid;
-    grid-template-columns: 380px 1fr;
-    gap: 1.5rem;
+    grid-template-columns: 380px minmax(0, 1fr);
+    gap: 1.25rem;
     align-items: start;
 }
 
 .panel {
     background: var(--bg-surface);
     border: 1px solid var(--border-tech);
-    border-radius: 8px;
-    padding: 1.4rem;
+    border-radius: var(--radius-lg);
+    padding: 1.35rem;
+    box-shadow: var(--shadow-card);
 }
 
 .form-panel {
-    max-height: calc(100vh - 200px);
+    max-height: calc(100dvh - 140px);
     overflow-y: auto;
     position: sticky;
-    top: 1.5rem;
+    top: 1.25rem;
 }
-
-.form-panel::-webkit-scrollbar { width: 6px; }
-.form-panel::-webkit-scrollbar-thumb { background: var(--border-hover); border-radius: 3px; }
 
 /* ---------- Form Elements ---------- */
 fieldset {
@@ -298,10 +279,109 @@ fieldset legend {
     overflow: hidden;
 }
 
+.field input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent-cyan);
+    cursor: pointer;
+}
+
+.full-width { width: 100%; }
+
+.member-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    margin-bottom: 0.55rem;
+}
+
+.member-row {
+    display: grid;
+    grid-template-columns: 1fr 112px 30px;
+    gap: 0.4rem;
+    align-items: center;
+}
+
+.member-row input {
+    width: 100%;
+    background: var(--bg-app);
+    border: 1px solid var(--border-tech);
+    color: var(--text-primary);
+    padding: 0.48rem 0.6rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.82rem;
+}
+
+.member-row input:focus {
+    outline: none;
+    border-color: var(--accent-cyan);
+}
+
+.member-del {
+    width: 30px;
+    height: 30px;
+    background: transparent;
+    border: 1px solid var(--border-tech);
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 1rem;
+    line-height: 1;
+}
+
+.member-del:hover {
+    color: var(--accent-coral);
+    border-color: rgba(248, 113, 113, 0.4);
+}
+
+.pf-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-position: center;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+.pf-content {
+    position: relative;
+    z-index: 1;
+    height: 100%;
+}
+
+.pf-member-table {
+    border-collapse: collapse;
+    margin: 18px auto 0 auto;
+    min-width: 380px;
+    max-width: 100%;
+}
+
+.pf-member-table th,
+.pf-member-table td {
+    border: 1px solid #111;
+    padding: 7px 14px;
+    font-size: 14px;
+    text-align: left;
+}
+
+.pf-member-table th {
+    font-weight: 700;
+    background: rgba(0, 0, 0, 0.04);
+}
+
+.pf-member-table td:last-child,
+.pf-member-table th:last-child {
+    text-align: center;
+    white-space: nowrap;
+}
+
 .pf-accent {
     position: absolute;
     top: 0; left: 0; right: 0;
     height: 9px;
+    z-index: 2;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
 }
 
 .pf-logo-wrap { text-align: center; margin-bottom: 16px; min-height: 4px; }
@@ -409,12 +489,16 @@ fieldset legend {
     body * { visibility: hidden; }
     #pageFrame, #pageFrame * { visibility: visible; }
     #pageFrame {
-        position: absolute;
+        position: fixed;
         top: 0;
         left: 0;
+        width: 210mm;
+        height: 297mm;
         margin: 0;
         box-shadow: none !important;
         transform: none !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
     }
     @page { size: A4; margin: 0; }
     .loading-overlay { display: none !important; }

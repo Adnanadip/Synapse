@@ -1,28 +1,28 @@
 <!DOCTYPE html>
-
 <html lang="en">
 
 <head>
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Synapse | BME Utility Workspace</title>
 
     <link rel="icon" type="image/svg+xml" href="./asset/logo/logo-icon.svg">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="index.css">
-
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./shared/css/theme.css">
+    <link rel="stylesheet" href="./shared/css/layout.css">
 </head>
 
-<body>
+<body class="page-shell">
 
     <nav class="top-nav">
         <div class="brand">
-            <img src="./asset/logo/logo-full.svg" alt="Synapse Logo" class="brand-logo">
+            <a href="./index.html" class="brand-link">
+                <img src="./asset/logo/logo-full.svg" alt="Synapse Logo" class="brand-logo">
+            </a>
         </div>
         <div class="nav-controls">
             <div class="status-indicator">
-                <span class="dot pulse"></span> SYS.ONLINE 1
+                <span class="accent-dot pulse"></span> SYS.ONLINE
             </div>
         </div>
     </nav>
@@ -31,87 +31,111 @@
         <h1>Synaptic Cleft</h1>
         <p>Action Potential Hub</p>
         <div class="search-container">
-            <input type="text" id="toolSearch" placeholder="Search utilities.exe..." autocomplete="off">
+            <input type="text" id="toolSearch" placeholder="Search utilities... (press /)" autocomplete="off">
         </div>
     </header>
 
     <main class="grid-container" id="toolGrid">
 
-        <a href="#" class="utility-card" data-tags="graph plot chart signal">
+        <a href="./tools/visualizer/index.html" class="utility-card" data-tags="graph plot chart signal csv excel statistics volcano pca">
             <div class="card-header">
-                <span class="accent-dot cyan"></span>
-                <span class="card-id">Dopamine-01</span>
+                <div class="card-header-left">
+                    <span class="accent-dot cyan"></span>
+                    <span class="card-id">Dopamine-01</span>
+                </div>
+                <span class="status-badge ready">Ready</span>
             </div>
             <h2>Data Visualizer</h2>
-            <p>Input raw excel/csv data for visualization.</p>
+            <p>Turn CSV, Excel, JSON, FASTA, or pasted tables into publication-ready charts in a few clicks.</p>
         </a>
 
-        <a href="#" class="utility-card" data-tags="citation references bibtex apa mla">
+        <a href="./tools/coverpage/index.html" class="utility-card" data-tags="front cover page generator buet assignment lab report">
             <div class="card-header">
-                <span class="accent-dot amber"></span>
-                <span class="card-id">ATP-02</span>
+                <div class="card-header-left">
+                    <span class="accent-dot green"></span>
+                    <span class="card-id">Epinephrine-10</span>
+                </div>
+                <span class="status-badge ready">Ready</span>
             </div>
-            <h2>Citation Generator</h2>
-            <p>Automated citation generator for academic papers.</p>
+            <h2>Cover Page Gen</h2>
+            <p>Front page generator for BUET lab reports and assignments.</p>
         </a>
 
-        <a href="#" class="utility-card" data-tags="pdf merge split sort remove pages">
+        <a href="#" class="utility-card coming-soon" data-tags="pdf merge split sort remove pages">
             <div class="card-header">
-                <span class="accent-dot coral"></span>
-                <span class="card-id">Serotonin-03</span>
+                <div class="card-header-left">
+                    <span class="accent-dot coral"></span>
+                    <span class="card-id">Serotonin-03</span>
+                </div>
+                <span class="status-badge planned">Planned</span>
             </div>
             <h2>PDF Studio</h2>
             <p>PDF merger, splitter, page sorter, and page remover tools.</p>
         </a>
 
-        <a href="#" class="utility-card" data-tags="image to pdf convert">
+        <a href="#" class="utility-card coming-soon" data-tags="citation references bibtex apa mla">
             <div class="card-header">
-                <span class="accent-dot green"></span>
-                <span class="card-id">Norepinephrine-04</span>
+                <div class="card-header-left">
+                    <span class="accent-dot amber"></span>
+                    <span class="card-id">ATP-02</span>
+                </div>
+                <span class="status-badge planned">Planned</span>
             </div>
-            <h2>Format Shifter</h2>
+            <h2>Citation Generator</h2>
+            <p>Automated citation generator for academic papers.</p>
+        </a>
+
+        <a href="#" class="utility-card coming-soon" data-tags="image to pdf convert">
+            <div class="card-header">
+                <div class="card-header-left">
+                    <span class="accent-dot green"></span>
+                    <span class="card-id">Norepinephrine-04</span>
+                </div>
+                <span class="status-badge planned">Planned</span>
+            </div>
+            <h2>Image Converter</h2>
             <p>Convert image to PDF and PDF to image.</p>
         </a>
 
-        <a href="#" class="utility-card" data-tags="text paragraph word counter characters">
+        <a href="#" class="utility-card coming-soon" data-tags="text paragraph word counter characters">
             <div class="card-header">
-                <span class="accent-dot cyan"></span>
-                <span class="card-id">Glycine-05</span>
+                <div class="card-header-left">
+                    <span class="accent-dot cyan"></span>
+                    <span class="card-id">Glycine-05</span>
+                </div>
+                <span class="status-badge planned">Planned</span>
             </div>
             <h2>Text Analytics</h2>
             <p>Paragraph word counter and text statistics.</p>
         </a>
 
-        <a href="#" class="utility-card" data-tags="page number generator pdf document">
+        <a href="#" class="utility-card coming-soon" data-tags="page number generator pdf document">
             <div class="card-header">
-                <span class="accent-dot amber"></span>
-                <span class="card-id">Glutamate-06</span>
+                <div class="card-header-left">
+                    <span class="accent-dot amber"></span>
+                    <span class="card-id">Glutamate-06</span>
+                </div>
+                <span class="status-badge planned">Planned</span>
             </div>
             <h2>Pagination</h2>
             <p>Page number generator for compiled documents.</p>
         </a>
 
-        <a href="#" class="utility-card" data-tags="image resizer format converter cropper">
+        <a href="#" class="utility-card coming-soon" data-tags="image resizer format converter cropper">
             <div class="card-header">
-                <span class="accent-dot coral"></span>
-                <span class="card-id">GABA-07</span>
+                <div class="card-header-left">
+                    <span class="accent-dot coral"></span>
+                    <span class="card-id">GABA-07</span>
+                </div>
+                <span class="status-badge planned">Planned</span>
             </div>
             <h2>Image Processor</h2>
             <p>Image resizer, format converter, and cropper.</p>
         </a>
-        
-        <a href="./coverpage.html" class="utility-card" data-tags="front cover page generator buet assignment">
-            <div class="card-header">
-                <span class="accent-dot amber"></span>
-                <span class="card-id">Epinephrine-10</span>
-            </div>
-            <h2>Cover Page Gen</h2>
-            <p>Front page generator for BUET lab reports and assignments.</p>
-        </a>
+
     </main>
 
-    <script src="index.js"></script>
-
+    <script src="./shared/js/hub.js"></script>
 </body>
 
 </html>
