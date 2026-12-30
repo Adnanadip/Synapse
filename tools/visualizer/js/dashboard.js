@@ -17,18 +17,15 @@
         if (!items.length) return '';
         return `<section class="cat">
           <h2>
-            <span class="cat-title"><i class="accent-dot" style="background:${c.accent};box-shadow:0 0 8px ${c.accent}"></i>${esc(c.name)}</span>
-            <span class="cat-count">${items.length}</span>
+            <span class="cat-title"><i class="accent-dot" style="background:${c.accent}"></i>${esc(c.name)}</span>
+            <span class="cat-count tabular">${items.length}</span>
           </h2>
           <div class="grid-container">
             ${items.map(x => `
-              <a class="utility-card viz-card" style="--c:${c.accent}" href="./workspace.html?chart=${encodeURIComponent(x.id)}">
-                <div class="card-header">
-                  <div class="card-header-left">
-                    <span class="accent-dot"></span>
-                    <span class="card-id">${esc(x.cell)}</span>
-                  </div>
-                  <span class="engine-tag">${x.engine === 'svg' ? 'SVG' : 'Interactive'}</span>
+              <a class="viz-card" href="./workspace.html?chart=${encodeURIComponent(x.id)}">
+                <div class="viz-card-top">
+                  <span class="viz-card-cat"><i class="accent-dot" style="background:${c.accent}"></i>${esc(x.cell)}</span>
+                  <span class="badge">${x.engine === 'svg' ? 'SVG' : 'Interactive'}</span>
                 </div>
                 <h2>${esc(x.name)}</h2>
                 <p>${esc(x.desc)}</p>
@@ -40,7 +37,7 @@
     $('#catalog').innerHTML = html || '<p class="empty">No charts match your search.</p>';
   }
 
-  $('#filters').innerHTML = [{ id: 'all', name: 'All (22)' }]
+  $('#filters').innerHTML = [{ id: 'all', name: 'All charts (22)' }]
     .concat(R.categories.map(c => ({ id: c.id, name: c.name })))
     .map(c => `<button class="pill${c.id === 'all' ? ' active' : ''}" data-cat="${c.id}">${esc(c.name)}</button>`)
     .join('');

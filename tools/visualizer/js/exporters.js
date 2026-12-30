@@ -49,6 +49,31 @@ window.SynapseViz.Exporter = (() => {
     img.src = url;
   }
 
+  async function rasterToPdf(dataUrl, width, height, filename, bg) {
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+      throw new Error('PDF engine (jsPDF) is not loaded. Check your internet connection or export PNG/SVG.');
+    }
+    const { jsPDF } = window.jspdf;
+    const isLandscape = width >= height;
+    const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: isLandscape ? 'landscape' : 'portrait' });
+    const pageW = pdf.internal.pageSize.getWidth();
+    const pageH = pdf.internal.pageSize.getHeight();
+    const margin = 12;
+    const availW = pageW - margin * 2;
+    const availH = pageH - margin * 2;
+    const ratio = Math.min(availW / width, availH / height);
+    const drawW = width * ratio;
+    const drawH = height * ratio;
+    const x = (pageW - drawW) / 2;
+    const y = (pageH - drawH) / 2;
+    if (bg && bg !== '#FFFFFF') {
+      pdf.setFillColor(bg);
+      pdf.rect(0, 0, pageW, pageH, 'F');
+    }
+    pdf.addImage(dataUrl, 'PNG', x, y, drawW, drawH, undefined, 'FAST');
+    pdf.save(`${filename}.pdf`);
+  }
+
   async function exportChart(container, engine, format, dpi, title, canvasMode) {
     const scale = Math.max(1, (Number(dpi) || 300) / 96);
     const name = safeName(title);
@@ -62,6 +87,11 @@ window.SynapseViz.Exporter = (() => {
         const dataUrl = await window.Plotly.toImage(container, { format: 'svg', width, height });
         const svgText = decodeURIComponent(dataUrl.replace(/^data:image\/svg\+xml,/, ''));
         downloadBlob(new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' }), `${name}.svg`);
+        return;
+      }
+      if (format === 'pdf') {
+        const pngUrl = await window.Plotly.toImage(container, { format: 'png', width, height, scale: Math.min(scale, 3) });
+        await rasterToPdf(pngUrl, width, height, name, bg);
         return;
       }
       const imgFormat = format === 'jpeg' ? 'jpeg' : 'png';
@@ -79,6 +109,33 @@ window.SynapseViz.Exporter = (() => {
     if (!svgEl) throw new Error('No chart rendered to export.');
     if (format === 'svg') {
       downloadBlob(new Blob([serializeSvg(svgEl)], { type: 'image/svg+xml;charset=utf-8' }), `${name}.svg`);
+    } else if (format === 'pdf') {
+      const rect = svgEl.getBoundingClientRect();
+      const w = Math.max(rect.width || 800, 320);
+      const h = Math.max(rect.height || 500, 240);
+      const xml = serializeSvg(svgEl);
+      const svgBlob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+      await new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = async () => {
+          try {
+            const canvas = document.createElement('canvas');
+            const s = Math.min(scale, 3);
+            canvas.width = Math.round(w * s);
+            canvas.height = Math.round(h * s);
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            URL.revokeObjectURL(url);
+            await rasterToPdf(canvas.toDataURL('image/png'), w, h, name, bg);
+            resolve();
+          } catch (err) { reject(err); }
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not rasterize SVG for PDF.')); };
+        img.src = url;
+      });
     } else {
       svgToRaster(svgEl, format, Math.min(scale, 4), name, bg);
     }

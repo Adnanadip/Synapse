@@ -1,43 +1,131 @@
-/* Synapse Design System — Core Tokens & Reset (Minimal Industrial Dark) */
+/* Synapse — Minimalist SaaS Design System (Linear / Vercel / Stripe inspired)
+   Strictly neutral UI so data visualizations are the only pops of color. */
+
 :root {
-    /* Refined Neutral Surfaces */
-    --bg-app: #0A0C0F;
-    --bg-surface: #12151A;
-    --bg-surface-elevated: #1A1E25;
-    --bg-surface-inset: #0E1014;
-    --border-tech: rgba(255, 255, 255, 0.08);
-    --border-hover: rgba(255, 255, 255, 0.16);
-    --border-subtle: rgba(255, 255, 255, 0.05);
+    color-scheme: light;
+
+    /* Neutral Off-White Canvas & Pure White Cards */
+    --bg-app: #F7F8FA;
+    --bg-surface: #FFFFFF;
+    --bg-surface-elevated: #F2F3F5;
+    --bg-surface-inset: #FAFAFB;
+    --bg-pill-track: #EFEFEF;
+
+    /* Hairline 1px Borders (no heavy drop shadows) */
+    --border-tech: #E6E8EC;
+    --border-hover: #D0D5DD;
+    --border-subtle: #F1F2F4;
+
+    /* Crisp Ink Typography */
+    --text-primary: #111827;
+    --text-secondary: #4B5563;
+    --text-muted: #6B7280;
+
+    /* Strictly Neutral Primary Action (matches Vercel / Linear) */
+    --accent-primary: #111827;
+    --accent-primary-hover: #1F2937;
+    --accent-primary-fg: #FFFFFF;
+
+    /* Soft Brand / Interactive Focus */
+    --accent-cyan: #0F172A;
+    --accent-cyan-hover: #1E293B;
+    --accent-cyan-dim: #F1F5F9;
+
+    /* Soft Semantic Badges (quiet, never loud) */
+    --badge-green-bg: #ECFDF5;
+    --badge-green-fg: #047857;
+    --badge-green-border: #D1FAE5;
+
+    --badge-amber-bg: #FFFBEB;
+    --badge-amber-fg: #B45309;
+    --badge-amber-border: #FDE68A;
+
+    --badge-coral-bg: #FFF1F2;
+    --badge-coral-fg: #BE123C;
+    --badge-coral-border: #FECDD3;
+
+    --accent-green: #059669;
+    --accent-amber: #D97706;
+    --accent-coral: #E11D48;
+
+    /* Logo badge colors (crisp native contrast in both modes, zero invert hack) */
+    --logo-bg: #111827;
+    --logo-stroke: #FFFFFF;
+    --logo-accent: #38BDF8;
 
     /* Typography */
-    --text-primary: #F3F5F8;
-    --text-secondary: #B8C0CC;
-    --text-muted: #7C8594;
-
-    /* Refined Synapse Accents */
-    --accent-cyan: #22D3EE;
-    --accent-cyan-dim: rgba(34, 211, 238, 0.11);
-    --accent-coral: #F87171;
-    --accent-coral-dim: rgba(248, 113, 113, 0.12);
-    --accent-amber: #FBBF24;
-    --accent-amber-dim: rgba(251, 191, 36, 0.12);
-    --accent-green: #34D399;
-    --accent-green-dim: rgba(52, 211, 153, 0.11);
-
-    /* Fonts */
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-    --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 
-    /* Radii & Shadows */
+    /* Radii & Hairline Elevation */
     --radius-sm: 6px;
-    --radius-md: 8px;
-    --radius-lg: 12px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
     --radius-pill: 999px;
-    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.03);
-    --shadow-elevated: 0 8px 24px rgba(0, 0, 0, 0.35);
+    --shadow-none: none;
+    --shadow-hairline: 0 1px 2px rgba(16, 24, 40, 0.03);
+    --shadow-pill-active: 0 1px 2px rgba(16, 24, 40, 0.06);
+    --shadow-focus: 0 0 0 3px rgba(17, 24, 39, 0.08);
 
-    /* Transitions */
-    --ease: 0.15s cubic-bezier(0.2, 0, 0, 1);
+    /* Cover page viewport neutral grid */
+    --checker-a: #F3F4F6;
+    --checker-b: #EBEDF0;
+
+    --ease: 0.14s cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Optional Neutral Dark Mode */
+[data-theme="dark"] {
+    color-scheme: dark;
+
+    --bg-app: #0A0A0B;
+    --bg-surface: #111113;
+    --bg-surface-elevated: #1A1A1D;
+    --bg-surface-inset: #0E0E10;
+    --bg-pill-track: #18181B;
+
+    --border-tech: #232327;
+    --border-hover: #34343A;
+    --border-subtle: #1C1C20;
+
+    --text-primary: #F4F4F5;
+    --text-secondary: #A1A1AA;
+    --text-muted: #71717A;
+
+    --accent-primary: #F4F4F5;
+    --accent-primary-hover: #E4E4E7;
+    --accent-primary-fg: #09090B;
+
+    --accent-cyan: #E4E4E7;
+    --accent-cyan-hover: #FFFFFF;
+    --accent-cyan-dim: rgba(255, 255, 255, 0.07);
+
+    --badge-green-bg: rgba(16, 185, 129, 0.12);
+    --badge-green-fg: #34D399;
+    --badge-green-border: rgba(16, 185, 129, 0.24);
+
+    --badge-amber-bg: rgba(245, 158, 11, 0.12);
+    --badge-amber-fg: #FBBF24;
+    --badge-amber-border: rgba(245, 158, 11, 0.24);
+
+    --badge-coral-bg: rgba(244, 63, 94, 0.12);
+    --badge-coral-fg: #FB7185;
+    --badge-coral-border: rgba(244, 63, 94, 0.24);
+
+    --accent-green: #34D399;
+    --accent-amber: #FBBF24;
+    --accent-coral: #FB7185;
+
+    --logo-bg: #F4F4F5;
+    --logo-stroke: #09090B;
+    --logo-accent: #0284C7;
+
+    --shadow-hairline: none;
+    --shadow-pill-active: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-focus: 0 0 0 3px rgba(255, 255, 255, 0.12);
+
+    --checker-a: #141417;
+    --checker-b: #0E0E10;
 }
 
 *, *::before, *::after {
@@ -47,17 +135,17 @@
 }
 
 html {
-    color-scheme: dark;
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
 }
 
 body {
     background-color: var(--bg-app);
-    background-image: radial-gradient(ellipse 80% 50% at 50% -15%, rgba(34, 211, 238, 0.06), transparent 65%);
     color: var(--text-primary);
     font-family: var(--font-sans);
-    line-height: 1.55;
+    font-size: 14px;
+    line-height: 1.5;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     min-height: 100dvh;
@@ -80,7 +168,10 @@ a {
     display: none !important;
 }
 
-/* Subtle refined scrollbars */
+.tabular {
+    font-variant-numeric: tabular-nums;
+}
+
 ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -91,10 +182,6 @@ a {
 }
 
 ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.14);
+    background: var(--border-hover);
     border-radius: 999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.24);
 }

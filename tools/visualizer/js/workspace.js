@@ -25,8 +25,8 @@
     title: '',
     xLabel: '',
     yLabel: '',
-    palette: 'synapse',
-    canvasMode: 'dark',
+    palette: 'publication',
+    canvasMode: (window.SynapseTheme ? window.SynapseTheme.get() : 'light'),
     showGrid: true,
     logX: false,
     logY: false,
@@ -42,6 +42,7 @@
     showValues: false,
     fillArea: false,
     // Chart-specific options
+    hiddenSeries: [],
     showTrendline: true,
     smooth: true,
     donut: true,
@@ -79,6 +80,7 @@
     state.xLabel = sample.xLabel || '';
     state.yLabel = sample.yLabel || '';
     state.map = Data.autoMap(chartId, state.dataset);
+    state.hiddenSeries = [];
     syncInputsFromState();
     renderAll();
   }
@@ -106,8 +108,10 @@
     $('#opacityInput').value = Math.round(state.opacity * 100);
     $('#opacityVal').textContent = Math.round(state.opacity * 100);
     $('#chartAspectBox').setAttribute('data-aspect', state.aspect);
-    $('#themeToggleBtn').textContent = state.canvasMode === 'dark' ? 'Light Mode' : 'Dark Mode';
     $('#chartCard').classList.toggle('light-canvas', state.canvasMode === 'light');
+    document.querySelectorAll('#quickChartSwitcher .seg-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.quickChart === state.chartId);
+    });
   }
 
   function renderMappingControls() {
@@ -142,6 +146,14 @@
       html = mkSelect('x', 'Category', false) + mkSelect('y', 'Value', false);
     } else if (id === 'wordcloud') {
       html = mkSelect('x', 'Term', false) + mkSelect('y', 'Count / Weight', false);
+    } else if (id === 'line') {
+      const yCols = state.dataset.columns.filter(c => c !== state.map.x && state.dataset.rows.some(r => Number.isFinite(Number(r[c]))));
+      html = mkSelect('x', 'X-Axis', false);
+      if (yCols.length) {
+        html += `<div class="field"><label>Visible Series (Toggle)</label><div class="toggle-grid">` +
+          yCols.map(c => `<label class="toggle"><input type="checkbox" data-series="${esc(c)}"${state.hiddenSeries.includes(c) ? '' : ' checked'}> ${esc(c)}</label>`).join('') +
+          `</div></div>`;
+      }
     } else {
       html = mkSelect('x', 'X-Axis', false) + mkSelect('y', 'Y-Axis', false) + mkSelect('color', 'Group / Color', true);
     }
@@ -264,6 +276,21 @@
     renderChart();
   }
 
+  // Quick segmented chart switcher pills above preview
+  const qcs = $('#quickChartSwitcher');
+  if (qcs) {
+    qcs.addEventListener('click', e => {
+      const btn = e.target.closest('button[data-quick-chart]');
+      if (!btn || btn.dataset.quickChart === state.chartId) return;
+      state.chartId = btn.dataset.quickChart;
+      $('#chartSelect').value = state.chartId;
+      const url = new URL(window.location);
+      url.searchParams.set('chart', state.chartId);
+      window.history.replaceState({}, '', url);
+      loadSample(state.chartId);
+    });
+  }
+
   // Event bindings
   $('#chartSelect').addEventListener('change', e => {
     state.chartId = e.target.value;
@@ -276,8 +303,11 @@
   $('#sampleBtn').addEventListener('click', () => { showError(''); loadSample(state.chartId); });
   $('#downloadCsvBtn').addEventListener('click', () => Exporter.exportCSV(state.dataset, state.title));
 
-  $('#themeToggleBtn').addEventListener('click', () => {
-    state.canvasMode = state.canvasMode === 'dark' ? 'light' : 'dark';
+  // Sync chart canvas automatically with the global Light / Dark toggle
+  window.addEventListener('synapse:themechange', e => {
+    const mode = e.detail && e.detail.theme === 'dark' ? 'dark' : 'light';
+    if (state.canvasMode === mode) return;
+    state.canvasMode = mode;
     syncInputsFromState();
     renderChart();
   });
@@ -344,9 +374,18 @@
   });
 
   $('#mappingControls').addEventListener('change', e => {
+    const ser = e.target.closest('input[data-series]');
+    if (ser) {
+      const col = ser.dataset.series;
+      if (ser.checked) state.hiddenSeries = state.hiddenSeries.filter(c => c !== col);
+      else if (!state.hiddenSeries.includes(col)) state.hiddenSeries.push(col);
+      renderChart();
+      return;
+    }
     const sel = e.target.closest('select[data-map]');
     if (!sel) return;
     state.map[sel.dataset.map] = sel.value;
+    if (state.chartId === 'line' && sel.dataset.map === 'x') renderMappingControls();
     renderChart();
   });
 

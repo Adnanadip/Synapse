@@ -5,39 +5,81 @@
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
-    <title>Synapse | Cover Page Generator</title>
-
+    <title>Synapse — Cover Page Gen</title>
+    <meta name="description" content="Generate clean A4 lab report and assignment cover pages for BUET or custom institutions.">
+    <meta name="theme-color" content="#111827">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Synapse — Cover Page Generator">
+    <meta property="og:description" content="BUET & custom university lab report cover pages with saved profiles, group presets, and watermarks.">
+    <link rel="manifest" href="../../manifest.json">
+    <link rel="apple-touch-icon" href="../../asset/logo/logo-icon.svg">
     <link rel="icon" type="image/svg+xml" href="../../asset/logo/logo-icon.svg">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&family=Tinos:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../../shared/css/theme.css">
     <link rel="stylesheet" href="../../shared/css/layout.css">
     <link rel="stylesheet" href="./coverpage.css">
-
+    <script src="../../shared/js/theme-toggle.js"></script>
 </head>
 
-<body class="page-shell generator-body">
+<body>
 
-    <nav class="top-nav">
-        <div class="brand">
-            <a href="../../index.html" class="brand-link">
-                <img src="../../asset/logo/logo-full.svg" alt="Synapse Logo" class="brand-logo">
+    <header class="app-topbar">
+        <div class="topbar-left">
+            <a href="../../index.html" class="brand-mark">
+                <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                    <rect class="logo-bg" width="32" height="32" rx="8"/>
+                    <path class="logo-stroke" d="M8.5 21.5C11.5 21.5 13 10.5 16 10.5C19 10.5 20.5 21.5 23.5 21.5" stroke-width="2.1" stroke-linecap="round"/>
+                    <circle class="logo-node" cx="8.5" cy="21.5" r="2.2"/>
+                    <circle class="logo-node" cx="23.5" cy="21.5" r="2.2"/>
+                    <circle class="logo-accent" cx="16" cy="10.5" r="2.3"/>
+                </svg>
+                <span>Synapse</span>
             </a>
+            <span class="crumb-sep">/</span>
+            <span class="crumb-current">Cover Page Gen</span>
         </div>
-        <div class="nav-controls">
-            <a href="../../index.html" class="back-link">&larr; Workspace</a>
+
+        <nav class="topbar-nav" aria-label="Primary tools">
+            <a href="../../index.html" class="nav-pill">Overview</a>
+            <a href="../visualizer/workspace.html?chart=scatter" class="nav-pill">Data Visualizer</a>
+            <a href="./index.html" class="nav-pill active">Cover Page Gen</a>
+            <a href="../visualizer/index.html" class="nav-pill">All Charts</a>
+        </nav>
+
+        <div class="topbar-right">
+            <div class="theme-segmented" role="group" aria-label="Theme">
+                <button type="button" class="theme-seg-btn" data-theme-choice="light" title="Light mode">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                </button>
+                <button type="button" class="theme-seg-btn" data-theme-choice="dark" title="Dark mode">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                </button>
+            </div>
         </div>
-    </nav>
+    </header>
+
+    <div class="page-shell generator-body">
 
     <header class="tool-header">
-        <span class="tool-id">Epinephrine-10</span>
+        <span class="badge badge-live"><span class="badge-dot"></span>A4 PDF Generator</span>
         <h1>Cover Page Gen</h1>
-        <p>Front page generator for BUET lab reports and assignments.</p>
+        <p>Clean front pages for BUET or custom institution lab reports and assignments.</p>
     </header>
 
     <main class="generator-layout">
 
         <section class="panel form-panel" aria-label="Cover page details">
             <form id="coverForm" onsubmit="return false;">
+
+                <fieldset class="profile-fieldset">
+                    <legend>Default Profile</legend>
+                    <p class="hint" style="margin-top:0;margin-bottom:0.65rem;">Save your Name, ID, Section, Department &amp; Institution locally so you only type course details each week.</p>
+                    <div class="profile-actions">
+                        <button type="button" id="saveProfileBtn" class="btn btn-sm btn-primary">Save as Default</button>
+                        <button type="button" id="clearProfileBtn" class="btn btn-sm btn-outline">Clear Saved</button>
+                        <span id="profileStatus" class="badge hidden"></span>
+                    </div>
+                </fieldset>
 
                 <fieldset>
                     <legend>Institution</legend>
@@ -162,6 +204,18 @@
                     </label>
 
                     <div id="groupBlock" class="hidden">
+                        <div class="saved-groups-box">
+                            <div class="saved-groups-header">
+                                <span>Saved Groups</span>
+                                <span id="savedGroupCount" class="hint-inline tabular">0 saved</span>
+                            </div>
+                            <div id="savedGroupsList" class="saved-groups-list"></div>
+                            <div class="save-group-row">
+                                <input type="text" id="newGroupName" placeholder="Group name (e.g. BME-204 Team A)">
+                                <button type="button" id="saveGroupBtn" class="btn btn-sm btn-outline">Save Group</button>
+                            </div>
+                        </div>
+
                         <div class="field">
                             <label for="groupMode">Group List Format</label>
                             <select id="groupMode">
@@ -284,6 +338,8 @@
         </section>
 
     </main>
+
+    </div>
 
     <div class="loading-overlay" id="loadingOverlay">
         <div class="loading-box">

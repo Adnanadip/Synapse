@@ -216,41 +216,21 @@ fieldset legend {
 .preview-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
 
 .btn {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    padding: 0.6rem 1.1rem;
-    border-radius: 4px;
-    border: 1px solid var(--border-tech);
-    background: transparent;
-    color: var(--text-primary);
-    cursor: pointer;
-    transition: all 0.2s ease;
-    white-space: nowrap;
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
 }
-
-.btn:hover { border-color: var(--border-hover); background: var(--bg-surface-elevated); }
-
-.btn-primary {
-    background: var(--accent-cyan);
-    border-color: var(--accent-cyan);
-    color: #00171c;
-    font-weight: 700;
-}
-
-.btn-primary:hover { filter: brightness(1.1); }
-.btn-ghost { color: var(--text-muted); }
 
 .page-viewport {
-    background-color: #101215;
+    background-color: var(--checker-a);
     background-image:
-        linear-gradient(45deg, #14171b 25%, transparent 25%),
-        linear-gradient(-45deg, #14171b 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, #14171b 75%),
-        linear-gradient(-45deg, transparent 75%, #14171b 75%);
+        linear-gradient(45deg, var(--checker-b) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--checker-b) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--checker-b) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--checker-b) 75%);
     background-size: 20px 20px;
     background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
     border: 1px solid var(--border-tech);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     padding: 2rem 1rem;
     display: flex;
     justify-content: center;
@@ -274,7 +254,7 @@ fieldset legend {
     left: 0;
     transform-origin: top left;
     padding: 68px 75px 55px 75px;
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 12px 36px -8px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(15, 23, 42, 0.06);
     box-sizing: border-box;
     overflow: hidden;
 }
@@ -286,6 +266,119 @@ fieldset legend {
 }
 
 .full-width { width: 100%; }
+
+/* Saved Profile & Multiple Saved Groups */
+.profile-fieldset {
+    background: var(--bg-surface-inset);
+    border: 1px solid var(--border-tech);
+    border-radius: var(--radius-md);
+    padding: 0.85rem;
+}
+
+.profile-fieldset legend {
+    width: auto;
+    border: none;
+    padding: 0 0.35rem;
+    margin-bottom: 0.35rem;
+    color: var(--text-secondary);
+}
+
+.profile-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.saved-groups-box {
+    background: var(--bg-surface-inset);
+    border: 1px solid var(--border-tech);
+    border-radius: var(--radius-md);
+    padding: 0.7rem;
+    margin-bottom: 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.saved-groups-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.saved-groups-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+.saved-group-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-tech);
+    border-radius: var(--radius-pill);
+    padding: 0.18rem 0.25rem 0.18rem 0.65rem;
+    font-size: 0.74rem;
+    color: var(--text-primary);
+}
+
+.saved-group-pill button.load-grp {
+    background: transparent;
+    border: none;
+    color: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 0.1rem 0.15rem;
+}
+
+.saved-group-pill button.load-grp:hover {
+    text-decoration: underline;
+}
+
+.saved-group-pill button.del-grp {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 0.9rem;
+    line-height: 1;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+}
+
+.saved-group-pill button.del-grp:hover {
+    color: var(--accent-coral);
+    background: var(--badge-coral-bg);
+}
+
+.save-group-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.4rem;
+    align-items: center;
+}
+
+.save-group-row input {
+    width: 100%;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-tech);
+    color: var(--text-primary);
+    padding: 0.38rem 0.55rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.78rem;
+}
+
+.save-group-row input:focus {
+    outline: none;
+    border-color: var(--border-hover);
+}
 
 .member-list {
     display: flex;
@@ -460,12 +553,12 @@ fieldset legend {
 .loading-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(6, 7, 9, 0.88);
+    background: rgba(15, 23, 42, 0.45);
     display: none;
     align-items: center;
     justify-content: center;
     z-index: 1000;
-    backdrop-filter: blur(3px);
+    backdrop-filter: blur(4px);
 }
 
 .loading-overlay.active { display: flex; }
