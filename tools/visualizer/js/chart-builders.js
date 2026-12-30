@@ -89,8 +89,9 @@ window.SynapseViz.Builders = (() => {
         });
       });
     } else if (chartId === 'line') {
-      const yCols = dataset.columns.filter(c => c !== map.x && rows.some(r => Number.isFinite(Number(r[c]))));
-      const colsToPlot = yCols.length ? yCols : [map.y];
+      const hidden = state.hiddenSeries || [];
+      const yCols = dataset.columns.filter(c => c !== map.x && !hidden.includes(c) && rows.some(r => Number.isFinite(Number(r[c]))));
+      const colsToPlot = yCols.length ? yCols : (hidden.includes(map.y) ? [] : [map.y]);
       colsToPlot.forEach((yc, idx) => {
         data.push({
           type: 'scatter', mode: 'lines+markers', name: yc,

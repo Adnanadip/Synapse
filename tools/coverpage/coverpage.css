@@ -267,6 +267,119 @@ fieldset legend {
 
 .full-width { width: 100%; }
 
+/* Saved Profile & Multiple Saved Groups */
+.profile-fieldset {
+    background: var(--bg-surface-inset);
+    border: 1px solid var(--border-tech);
+    border-radius: var(--radius-md);
+    padding: 0.85rem;
+}
+
+.profile-fieldset legend {
+    width: auto;
+    border: none;
+    padding: 0 0.35rem;
+    margin-bottom: 0.35rem;
+    color: var(--text-secondary);
+}
+
+.profile-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.saved-groups-box {
+    background: var(--bg-surface-inset);
+    border: 1px solid var(--border-tech);
+    border-radius: var(--radius-md);
+    padding: 0.7rem;
+    margin-bottom: 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.saved-groups-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.saved-groups-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+.saved-group-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-tech);
+    border-radius: var(--radius-pill);
+    padding: 0.18rem 0.25rem 0.18rem 0.65rem;
+    font-size: 0.74rem;
+    color: var(--text-primary);
+}
+
+.saved-group-pill button.load-grp {
+    background: transparent;
+    border: none;
+    color: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 0.1rem 0.15rem;
+}
+
+.saved-group-pill button.load-grp:hover {
+    text-decoration: underline;
+}
+
+.saved-group-pill button.del-grp {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 0.9rem;
+    line-height: 1;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+}
+
+.saved-group-pill button.del-grp:hover {
+    color: var(--accent-coral);
+    background: var(--badge-coral-bg);
+}
+
+.save-group-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.4rem;
+    align-items: center;
+}
+
+.save-group-row input {
+    width: 100%;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-tech);
+    color: var(--text-primary);
+    padding: 0.38rem 0.55rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.78rem;
+}
+
+.save-group-row input:focus {
+    outline: none;
+    border-color: var(--border-hover);
+}
+
 .member-list {
     display: flex;
     flex-direction: column;

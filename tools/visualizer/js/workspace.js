@@ -42,6 +42,7 @@
     showValues: false,
     fillArea: false,
     // Chart-specific options
+    hiddenSeries: [],
     showTrendline: true,
     smooth: true,
     donut: true,
@@ -79,6 +80,7 @@
     state.xLabel = sample.xLabel || '';
     state.yLabel = sample.yLabel || '';
     state.map = Data.autoMap(chartId, state.dataset);
+    state.hiddenSeries = [];
     syncInputsFromState();
     renderAll();
   }
@@ -144,6 +146,14 @@
       html = mkSelect('x', 'Category', false) + mkSelect('y', 'Value', false);
     } else if (id === 'wordcloud') {
       html = mkSelect('x', 'Term', false) + mkSelect('y', 'Count / Weight', false);
+    } else if (id === 'line') {
+      const yCols = state.dataset.columns.filter(c => c !== state.map.x && state.dataset.rows.some(r => Number.isFinite(Number(r[c]))));
+      html = mkSelect('x', 'X-Axis', false);
+      if (yCols.length) {
+        html += `<div class="field"><label>Visible Series (Toggle)</label><div class="toggle-grid">` +
+          yCols.map(c => `<label class="toggle"><input type="checkbox" data-series="${esc(c)}"${state.hiddenSeries.includes(c) ? '' : ' checked'}> ${esc(c)}</label>`).join('') +
+          `</div></div>`;
+      }
     } else {
       html = mkSelect('x', 'X-Axis', false) + mkSelect('y', 'Y-Axis', false) + mkSelect('color', 'Group / Color', true);
     }
@@ -364,9 +374,18 @@
   });
 
   $('#mappingControls').addEventListener('change', e => {
+    const ser = e.target.closest('input[data-series]');
+    if (ser) {
+      const col = ser.dataset.series;
+      if (ser.checked) state.hiddenSeries = state.hiddenSeries.filter(c => c !== col);
+      else if (!state.hiddenSeries.includes(col)) state.hiddenSeries.push(col);
+      renderChart();
+      return;
+    }
     const sel = e.target.closest('select[data-map]');
     if (!sel) return;
     state.map[sel.dataset.map] = sel.value;
+    if (state.chartId === 'line' && sel.dataset.map === 'x') renderMappingControls();
     renderChart();
   });
 

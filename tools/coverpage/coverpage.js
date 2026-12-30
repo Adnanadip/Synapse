@@ -37,6 +37,8 @@
     };
 
     const DEFAULT_LOGO_SRC = '../../asset/frontPage/buetLogo.jpg';
+    const PROFILE_KEY = 'synapse-coverpage-profile';
+    const GROUPS_KEY = 'synapse-coverpage-groups';
 
     let currentLogoSrc = DEFAULT_LOGO_SRC;
     let currentAccentColor = '#a11f24';
@@ -561,7 +563,162 @@
         window.print();
     });
 
+    // ---------- Saved Default Profile ----------
+    let statusTimer = null;
+    function flashProfileStatus(msg, isLive = true) {
+        const badge = el('profileStatus');
+        if (!badge) return;
+        badge.textContent = msg;
+        badge.className = isLive ? 'badge badge-live' : 'badge';
+        clearTimeout(statusTimer);
+        statusTimer = setTimeout(() => badge.classList.add('hidden'), 2600);
+    }
+
+    function saveDefaultProfile() {
+        const profile = {
+            instituteSelect: el('instituteSelect').value,
+            customInstituteName: el('customInstituteName').value.trim(),
+            department: el('department').value,
+            customDepartment: el('customDepartment').value.trim(),
+            levelTerm: el('levelTerm').value,
+            studentName: el('studentName').value.trim(),
+            studentId: el('studentId').value.trim(),
+            section: el('section').value.trim(),
+            accentColor: currentAccentColor,
+            includeCredit: el('includeCredit').checked
+        };
+        try {
+            localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+            flashProfileStatus('Saved ✓', true);
+        } catch (err) {
+            flashProfileStatus('Storage full', false);
+        }
+    }
+
+    function loadDefaultProfile() {
+        try {
+            const raw = localStorage.getItem(PROFILE_KEY);
+            if (!raw) return false;
+            const p = JSON.parse(raw);
+            if (p.instituteSelect) el('instituteSelect').value = p.instituteSelect;
+            if (p.customInstituteName !== undefined) el('customInstituteName').value = p.customInstituteName;
+            if (p.department) el('department').value = p.department;
+            if (p.customDepartment !== undefined) el('customDepartment').value = p.customDepartment;
+            if (p.levelTerm) el('levelTerm').value = p.levelTerm;
+            if (p.studentName !== undefined) el('studentName').value = p.studentName;
+            if (p.studentId !== undefined) el('studentId').value = p.studentId;
+            if (p.section !== undefined) el('section').value = p.section;
+            if (p.accentColor) {
+                currentAccentColor = p.accentColor;
+                document.querySelectorAll('#colorSwatches .swatch').forEach((s) => {
+                    s.classList.toggle('active', s.dataset.color === currentAccentColor);
+                });
+            }
+            if (p.includeCredit !== undefined) el('includeCredit').checked = !!p.includeCredit;
+            if (el('instituteSelect').value === 'custom') currentLogoSrc = '';
+            flashProfileStatus('Profile loaded', true);
+            return true;
+        } catch (_) {
+            return false;
+        }
+    }
+
+    el('saveProfileBtn').addEventListener('click', saveDefaultProfile);
+    el('clearProfileBtn').addEventListener('click', () => {
+        localStorage.removeItem(PROFILE_KEY);
+        flashProfileStatus('Cleared', false);
+    });
+
+    // ---------- Multiple Saved Groups (Names + Rolls / Rolls Only) ----------
+    function getSavedGroups() {
+        try {
+            const parsed = JSON.parse(localStorage.getItem(GROUPS_KEY) || '[]');
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+            return [];
+        }
+    }
+
+    function setSavedGroups(groups) {
+        try {
+            localStorage.setItem(GROUPS_KEY, JSON.stringify(groups));
+        } catch (_) {}
+    }
+
+    function renderSavedGroups() {
+        const list = el('savedGroupsList');
+        const count = el('savedGroupCount');
+        if (!list) return;
+        const groups = getSavedGroups();
+        if (count) count.textContent = `${groups.length} saved`;
+        if (!groups.length) {
+            list.innerHTML = '<span class="hint-inline">No saved groups yet. Add lab mates below and save them as a preset.</span>';
+            return;
+        }
+        list.innerHTML = groups.map((g) => `
+            <span class="saved-group-pill" data-id="${escapeHtml(g.id)}">
+                <button type="button" class="load-grp" data-load-id="${escapeHtml(g.id)}" title="Click to load this group">${escapeHtml(g.name)}</button>
+                <button type="button" class="del-grp" data-del-id="${escapeHtml(g.id)}" title="Delete group">&times;</button>
+            </span>
+        `).join('');
+    }
+
+    el('saveGroupBtn').addEventListener('click', () => {
+        const nameInput = el('newGroupName');
+        const name = nameInput.value.trim();
+        if (!name) {
+            nameInput.focus();
+            flashProfileStatus('Enter a group name', false);
+            return;
+        }
+        const mode = el('groupMode').value;
+        const entry = {
+            id: `grp_${Date.now()}`,
+            name,
+            mode,
+            members: groupMembers.filter((m) => (m.name && m.name.trim()) || (m.roll && m.roll.trim())),
+            rollsText: el('groupRolls').value.trim(),
+            rollsPerRow: parseInt(el('rollsPerRow').value, 10) || 5
+        };
+        const groups = getSavedGroups().filter((g) => g.name.toLowerCase() !== name.toLowerCase());
+        groups.unshift(entry);
+        setSavedGroups(groups);
+        nameInput.value = '';
+        renderSavedGroups();
+        flashProfileStatus(`Saved "${name}"`, true);
+    });
+
+    el('savedGroupsList').addEventListener('click', (e) => {
+        const loadBtn = e.target.closest('button[data-load-id]');
+        if (loadBtn) {
+            const grp = getSavedGroups().find((g) => g.id === loadBtn.dataset.loadId);
+            if (!grp) return;
+            el('isGroup').checked = true;
+            el('groupMode').value = grp.mode || 'members';
+            if (grp.mode === 'rolls') {
+                el('groupRolls').value = grp.rollsText || '';
+                el('rollsPerRow').value = grp.rollsPerRow || 5;
+            } else {
+                groupMembers = (grp.members && grp.members.length)
+                    ? grp.members.map((m) => ({ name: m.name || '', roll: m.roll || '' }))
+                    : [{ name: '', roll: '' }];
+                renderMemberEditor();
+            }
+            render();
+            flashProfileStatus(`Loaded "${grp.name}"`, true);
+            return;
+        }
+        const delBtn = e.target.closest('button[data-del-id]');
+        if (delBtn) {
+            const groups = getSavedGroups().filter((g) => g.id !== delBtn.dataset.delId);
+            setSavedGroups(groups);
+            renderSavedGroups();
+        }
+    });
+
     populateSelects();
+    loadDefaultProfile();
     renderMemberEditor();
+    renderSavedGroups();
     render();
 })();

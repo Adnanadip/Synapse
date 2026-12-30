@@ -5,8 +5,14 @@
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
-    <title>Synapse | Cover Page Generator</title>
-
+    <title>Synapse — Cover Page Gen</title>
+    <meta name="description" content="Generate clean A4 lab report and assignment cover pages for BUET or custom institutions.">
+    <meta name="theme-color" content="#111827">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Synapse — Cover Page Generator">
+    <meta property="og:description" content="BUET & custom university lab report cover pages with saved profiles, group presets, and watermarks.">
+    <link rel="manifest" href="../../manifest.json">
+    <link rel="apple-touch-icon" href="../../asset/logo/logo-icon.svg">
     <link rel="icon" type="image/svg+xml" href="../../asset/logo/logo-icon.svg">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&family=Tinos:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../../shared/css/theme.css">
@@ -64,6 +70,16 @@
 
         <section class="panel form-panel" aria-label="Cover page details">
             <form id="coverForm" onsubmit="return false;">
+
+                <fieldset class="profile-fieldset">
+                    <legend>Default Profile</legend>
+                    <p class="hint" style="margin-top:0;margin-bottom:0.65rem;">Save your Name, ID, Section, Department &amp; Institution locally so you only type course details each week.</p>
+                    <div class="profile-actions">
+                        <button type="button" id="saveProfileBtn" class="btn btn-sm btn-primary">Save as Default</button>
+                        <button type="button" id="clearProfileBtn" class="btn btn-sm btn-outline">Clear Saved</button>
+                        <span id="profileStatus" class="badge hidden"></span>
+                    </div>
+                </fieldset>
 
                 <fieldset>
                     <legend>Institution</legend>
@@ -188,6 +204,18 @@
                     </label>
 
                     <div id="groupBlock" class="hidden">
+                        <div class="saved-groups-box">
+                            <div class="saved-groups-header">
+                                <span>Saved Groups</span>
+                                <span id="savedGroupCount" class="hint-inline tabular">0 saved</span>
+                            </div>
+                            <div id="savedGroupsList" class="saved-groups-list"></div>
+                            <div class="save-group-row">
+                                <input type="text" id="newGroupName" placeholder="Group name (e.g. BME-204 Team A)">
+                                <button type="button" id="saveGroupBtn" class="btn btn-sm btn-outline">Save Group</button>
+                            </div>
+                        </div>
+
                         <div class="field">
                             <label for="groupMode">Group List Format</label>
                             <select id="groupMode">
