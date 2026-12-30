@@ -48,8 +48,8 @@
         <nav class="topbar-nav" aria-label="Primary tools">
             <a href="./index.html" class="nav-pill active">Overview</a>
             <a href="./tools/visualizer/workspace.html?chart=scatter" class="nav-pill">Data Visualizer</a>
+            <a href="./tools/pdf-studio/index.html" class="nav-pill">PDF Studio</a>
             <a href="./tools/coverpage/index.html" class="nav-pill">Cover Page Gen</a>
-            <a href="./tools/visualizer/index.html" class="nav-pill">All Charts</a>
         </nav>
 
         <div class="topbar-right">
@@ -175,22 +175,30 @@
                 <a href="./tools/coverpage/index.html" class="btn btn-primary" style="width:100%;">Open Generator &rarr;</a>
             </article>
 
+            <!-- Live PDF Studio Bento Tile (unifies Merge, Layout Builder, Pagination, Scan & Sign) -->
+            <article class="bento-card feature-tile span-12" style="grid-column:1 / -1;" data-status="live" data-tags="pdf studio merge split reorder rotate pagination page number image converter layout builder a4 scan sign watermark note graph paper">
+                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+                    <div style="max-width:680px;">
+                        <div class="tile-top" style="margin-bottom:0.5rem;">
+                            <span class="badge badge-live"><span class="badge-dot"></span>Live</span>
+                            <span class="tile-meta">Merge · Layout Builder · Pagination · Sign</span>
+                        </div>
+                        <h2>PDF Studio</h2>
+                        <p class="tile-desc" style="margin-bottom:0;">Merge PDFs, organize pages, insert blank/lined/graph paper, attach your Cover Page, arrange lab images onto A4 grids with scan filters, split, paginate, watermark, and sign — 100% locally in your browser.</p>
+                    </div>
+                    <div class="tile-actions">
+                        <a href="./tools/pdf-studio/index.html" class="btn btn-primary">Open PDF Studio &rarr;</a>
+                    </div>
+                </div>
+            </article>
+
             <!-- Section Divider -->
             <div class="section-label">
                 <span>Roadmap &amp; Utilities</span>
-                <span class="tabular">6 planned</span>
+                <span class="tabular">3 planned</span>
             </div>
 
             <!-- Compact Planned Tiles -->
-            <article class="bento-card compact-tile muted span-4" data-status="planned" data-tags="pdf studio merge split reorder remove pages">
-                <div class="tile-top">
-                    <span class="badge badge-amber">Next up</span>
-                    <span class="tile-meta">PDF</span>
-                </div>
-                <h3>PDF Studio</h3>
-                <p>Merge, split, reorder, and delete pages directly in the browser without uploading files anywhere.</p>
-            </article>
-
             <article class="bento-card compact-tile muted span-4" data-status="planned" data-tags="citation references bibtex ieee apa mla">
                 <div class="tile-top">
                     <span class="badge">Planned</span>
@@ -200,15 +208,6 @@
                 <p>Generate IEEE, APA, and BibTeX references from DOIs or paper titles in one click.</p>
             </article>
 
-            <article class="bento-card compact-tile muted span-4" data-status="planned" data-tags="image converter pdf jpg png">
-                <div class="tile-top">
-                    <span class="badge">Planned</span>
-                    <span class="tile-meta">Conversion</span>
-                </div>
-                <h3>Image Converter</h3>
-                <p>Bundle lab images into a clean PDF or export PDF pages as high-resolution images.</p>
-            </article>
-
             <article class="bento-card compact-tile muted span-4" data-status="planned" data-tags="text analytics word counter characters reading time">
                 <div class="tile-top">
                     <span class="badge">Planned</span>
@@ -216,15 +215,6 @@
                 </div>
                 <h3>Text Analytics</h3>
                 <p>Word counts, character limits, and quick readability metrics for report abstracts.</p>
-            </article>
-
-            <article class="bento-card compact-tile muted span-4" data-status="planned" data-tags="pagination page number generator pdf">
-                <div class="tile-top">
-                    <span class="badge">Planned</span>
-                    <span class="tile-meta">Documents</span>
-                </div>
-                <h3>Pagination</h3>
-                <p>Stamp clean page numbers and headers onto compiled lab report PDFs.</p>
             </article>
 
             <article class="bento-card compact-tile muted span-4" data-status="planned" data-tags="image processor resize crop compress format">

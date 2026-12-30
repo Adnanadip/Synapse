@@ -529,6 +529,20 @@
         }
     }
 
+    async function compileCoverPdf() {
+        const canvas = await html2canvas(el('pageFrame'), {
+            scale: 3,
+            useCORS: true,
+            backgroundColor: '#ffffff',
+        });
+        const imgData = canvas.toDataURL('image/jpeg', 0.97);
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+        pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+        const name = (el('fileName').value.trim() || 'CoverPage').replace(/\.pdf$/i, '') + '.pdf';
+        return { pdf, name };
+    }
+
     el('generateBtn').addEventListener('click', async () => {
         if (typeof html2canvas === 'undefined' || !window.jspdf) {
             alert('The PDF engine failed to load (no internet connection to the CDN?). Use the "Print / Save as PDF" button instead — it works completely offline.');
@@ -538,17 +552,11 @@
         try {
             await withFullSizeFrame(async () => {
                 showLoading('RENDERING A4 CANVAS...');
-                const canvas = await html2canvas(el('pageFrame'), {
-                    scale: 3,
-                    useCORS: true,
-                    backgroundColor: '#ffffff',
-                });
-                showLoading('WRITING PDF FILE...');
-                const imgData = canvas.toDataURL('image/jpeg', 0.97);
-                const { jsPDF } = window.jspdf;
-                const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
-                pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
-                const name = (el('fileName').value.trim() || 'CoverPage').replace(/\.pdf$/i, '') + '.pdf';
+                const { pdf, name } = await compileCoverPdf();
+                showLoading('SAVING PDF FILE...');
+                if (window.SynapseBridge) {
+                    try { await window.SynapseBridge.saveCoverPage(new Uint8Array(pdf.output('arraybuffer')), name); } catch (_) {}
+                }
                 pdf.save(name);
             });
         } catch (err) {
@@ -558,6 +566,30 @@
             hideLoading();
         }
     });
+
+    const sendBtn = el('sendToPdfStudioBtn');
+    if (sendBtn) {
+        sendBtn.addEventListener('click', async () => {
+            if (typeof html2canvas === 'undefined' || !window.jspdf) {
+                alert('PDF libraries failed to load. Check your internet connection.');
+                return;
+            }
+            showLoading('SENDING TO PDF STUDIO...');
+            try {
+                await withFullSizeFrame(async () => {
+                    const { pdf, name } = await compileCoverPdf();
+                    const bytes = new Uint8Array(pdf.output('arraybuffer'));
+                    await window.SynapseBridge.saveCoverPage(bytes, name);
+                });
+                window.location.href = '../pdf-studio/index.html?attach=cover';
+            } catch (err) {
+                console.error(err);
+                alert('Could not send cover page to PDF Studio.');
+            } finally {
+                hideLoading();
+            }
+        });
+    }
 
     el('printBtn').addEventListener('click', () => {
         window.print();
