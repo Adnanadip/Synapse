@@ -35,14 +35,18 @@ window.SynapseViz.Builders = (() => {
     if (chartId === 'scatter') {
       const groups = groupRows(rows, map.color);
       Object.entries(groups).forEach(([gName, gRows], idx) => {
-        data.push({
+        const trace = {
           type: 'scatter', mode: showValues ? 'markers+text' : 'markers', name: gName,
           x: gRows.map(r => r[map.x]), y: gRows.map(r => r[map.y]),
           text: map.label ? gRows.map(r => r[map.label]) : gRows.map(r => r[map.y]),
           textposition: 'top center',
           textfont: { size: 10, color: canvas.text },
           marker: { size: markerSize, color: pal[idx % pal.length], opacity, line: { width: 1, color: canvas.bg } }
-        });
+        };
+        if (map.error) {
+          trace.error_y = { type: 'data', array: gRows.map(r => Math.abs(Number(r[map.error]) || 0)), visible: true, color: canvas.text, thickness: 1.4 };
+        }
+        data.push(trace);
       });
       const regType = state.regType || (state.showTrendline ? 'linear' : 'none');
       if (regType !== 'none') {
@@ -93,13 +97,17 @@ window.SynapseViz.Builders = (() => {
       const yCols = dataset.columns.filter(c => c !== map.x && !hidden.includes(c) && rows.some(r => Number.isFinite(Number(r[c]))));
       const colsToPlot = yCols.length ? yCols : (hidden.includes(map.y) ? [] : [map.y]);
       colsToPlot.forEach((yc, idx) => {
-        data.push({
+        const trace = {
           type: 'scatter', mode: 'lines+markers', name: yc,
           x: rows.map(r => r[map.x]), y: rows.map(r => r[yc]),
           fill: state.fillArea ? 'tozeroy' : 'none',
           line: { width: 2.5, shape: state.smooth ? 'spline' : 'linear', color: pal[idx % pal.length] },
           marker: { size: Math.max(4, markerSize - 2), opacity }
-        });
+        };
+        if (map.error && idx === 0) {
+          trace.error_y = { type: 'data', array: rows.map(r => Math.abs(Number(r[map.error]) || 0)), visible: true, color: pal[idx % pal.length], thickness: 1.3 };
+        }
+        data.push(trace);
       });
     } else if (chartId === 'multiaxis') {
       const y1 = map.y, y2 = map.y2 || dataset.columns.find(c => c !== map.x && c !== map.y);
@@ -128,10 +136,14 @@ window.SynapseViz.Builders = (() => {
       const colorVals = numCols.length ? rows.map(r => Number(r[numCols[numCols.length - 1]]) || 0) : [];
       data.push({
         type: 'parcoords',
+        labelfont: { size: 10, color: canvas.text },
+        tickfont: { size: 9, color: canvas.muted },
         line: { color: colorVals, colorscale: canvas.colorscale, showscale: true },
         dimensions: dims
       });
-      layout.margin.t = state.title ? 70 : 48;
+      layout.margin.t = state.title ? 78 : 54;
+      layout.margin.l = 36;
+      layout.margin.r = 36;
     } else if (chartId === 'pie') {
       data.push({
         type: 'pie',
@@ -167,7 +179,14 @@ window.SynapseViz.Builders = (() => {
           textposition: showValues ? 'outside' : 'none',
           marker: { color: pal[idx % pal.length], opacity }
         };
-        if (errs && errs.some(e => e > 0)) {
+        if (map.error) {
+          const customErr = xs.map(k => {
+            const match = gRows.find(r => String(r[map.x]) === k);
+            return match ? Math.abs(Number(match[map.error]) || 0) : 0;
+          });
+          const errObj = { type: 'data', array: customErr, visible: true, color: canvas.text, thickness: 1.5 };
+          if (horiz) trace.error_x = errObj; else trace.error_y = errObj;
+        } else if (errs && errs.some(e => e > 0)) {
           const errObj = { type: 'data', array: errs, visible: true, color: canvas.text, thickness: 1.5 };
           if (horiz) trace.error_x = errObj; else trace.error_y = errObj;
         }
@@ -381,6 +400,59 @@ window.SynapseViz.Builders = (() => {
       layout.xaxis.type = 'date';
       layout.yaxis.autorange = 'reversed';
       layout.margin.l = 140;
+    }
+
+    // Peak / Min / AUC analysis overlay (for scatter, line, multiaxis, bar)
+    if (['scatter', 'line', 'multiaxis', 'bar'].includes(chartId) && (state.showMaxPeak || state.showMinVal || state.showAUC)) {
+      const xs = rows.map(r => r[map.x]);
+      const ys = rows.map(r => r[map.y]);
+      const { maxPt, minPt } = S().findExtrema(xs, ys);
+      const isLight = state.canvasMode === 'light';
+      const pillBg = isLight ? 'rgba(255,255,255,0.92)' : 'rgba(18,24,33,0.9)';
+      const pills = [];
+
+      if (state.showAUC) {
+        const auc = S().computeAUC(xs, ys);
+        if (auc) {
+          data.unshift({
+            type: 'scatter', mode: 'lines', name: 'AUC',
+            x: auc.x, y: auc.y, fill: 'tozeroy',
+            fillcolor: isLight ? 'rgba(2,132,199,0.12)' : 'rgba(56,189,248,0.16)',
+            line: { color: 'transparent', width: 0 },
+            hoverinfo: 'skip'
+          });
+          pills.push(`<span class="stat-pill">AUC = <strong>${auc.area.toFixed(3)}</strong></span>`);
+        }
+      }
+      if (state.showMaxPeak && maxPt) {
+        data.push({
+          type: 'scatter', mode: 'markers', name: 'Max Peak',
+          x: [maxPt.x], y: [maxPt.y],
+          marker: { size: 12, color: '#059669', symbol: 'diamond', line: { width: 2, color: '#FFFFFF' } }
+        });
+        layout.annotations = (layout.annotations || []).concat([{
+          x: maxPt.x, y: maxPt.y, text: `Max: ${Number(maxPt.y).toFixed(2)}`,
+          showarrow: true, arrowhead: 2, ax: 0, ay: -28,
+          font: { size: 10, color: '#047857', family: 'JetBrains Mono, monospace' },
+          bgcolor: pillBg, bordercolor: '#059669', borderwidth: 1, borderpad: 4
+        }]);
+        pills.push(`<span class="stat-pill">Max = <strong>${Number(maxPt.y).toFixed(2)}</strong></span>`);
+      }
+      if (state.showMinVal && minPt) {
+        data.push({
+          type: 'scatter', mode: 'markers', name: 'Min Value',
+          x: [minPt.x], y: [minPt.y],
+          marker: { size: 12, color: '#E11D48', symbol: 'diamond', line: { width: 2, color: '#FFFFFF' } }
+        });
+        layout.annotations = (layout.annotations || []).concat([{
+          x: minPt.x, y: minPt.y, text: `Min: ${Number(minPt.y).toFixed(2)}`,
+          showarrow: true, arrowhead: 2, ax: 0, ay: 28,
+          font: { size: 10, color: '#BE123C', family: 'JetBrains Mono, monospace' },
+          bgcolor: pillBg, bordercolor: '#E11D48', borderwidth: 1, borderpad: 4
+        }]);
+        pills.push(`<span class="stat-pill">Min = <strong>${Number(minPt.y).toFixed(2)}</strong></span>`);
+      }
+      if (pills.length) summaryHtml = (summaryHtml ? summaryHtml + ' ' : '') + pills.join('');
     }
 
     return { data, layout, summaryHtml };

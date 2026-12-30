@@ -25,7 +25,7 @@
 </head>
 <body class="studio-body">
 
-    <header class="app-topbar">
+    <header class="app-topbar studio-topbar">
         <div class="topbar-left">
             <a href="../../index.html" class="brand-mark">
                 <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
@@ -38,7 +38,7 @@
                 <span>Synapse</span>
             </a>
             <span class="crumb-sep">/</span>
-            <select id="chartSelect" class="topbar-chart-select" aria-label="Chart Type"></select>
+            <select id="chartSelect" class="topbar-chart-select desktop-only-select" aria-label="Chart Type"></select>
         </div>
 
         <nav class="topbar-nav" aria-label="Primary tools">
@@ -93,13 +93,39 @@
                     <button id="parsePasteBtn" class="btn btn-sm btn-primary full-width" type="button">Load Pasted Data</button>
                 </details>
 
-                <div class="table-toolbar">
-                    <span id="rowStats" class="muted-mono">0 rows × 0 cols</span>
-                    <div class="panel-actions">
-                        <button id="addRowBtn" class="btn btn-sm btn-ghost" type="button">+ Row</button>
+                <div class="saved-charts-box">
+                    <div class="saved-charts-header">
+                        <span>Saved Charts</span>
+                        <span id="savedChartCount" class="hint-inline tabular">0</span>
+                    </div>
+                    <div id="savedChartsList" class="saved-charts-list"></div>
+                    <div class="save-chart-row">
+                        <input id="saveChartName" type="text" placeholder="Save snapshot as...">
+                        <button id="saveChartBtn" class="btn btn-sm btn-outline" type="button">Save</button>
                     </div>
                 </div>
 
+                <div class="table-toolbar">
+                    <span id="rowStats" class="muted-mono tabular">0 rows × 0 cols</span>
+                    <div class="panel-actions">
+                        <button id="toggleFormulaBtn" class="btn btn-sm btn-outline" type="button" title="Add computed formula column">ƒ(x)</button>
+                        <button id="addColBtn" class="btn btn-sm btn-outline" type="button">+ Col</button>
+                        <button id="addRowBtn" class="btn btn-sm btn-outline" type="button">+ Row</button>
+                    </div>
+                </div>
+
+                <div id="formulaBox" class="formula-box hidden">
+                    <div class="field-row">
+                        <input id="formulaColName" type="text" placeholder="Col name (e.g. Force_N)">
+                        <input id="formulaExpr" type="text" placeholder="e.g. Y * 9.81">
+                    </div>
+                    <div class="formula-footer">
+                        <span class="hint-inline">Use <code>X</code>, <code>Y</code>, col names, <code>log()</code>, <code>ln()</code>, <code>sqrt()</code>, <code>^</code></span>
+                        <button id="applyFormulaBtn" class="btn btn-sm btn-primary" type="button">Add</button>
+                    </div>
+                </div>
+
+                <p class="hint-inline table-tip">Tap any column header to assign as <strong>X</strong>, <strong>Y</strong>, <strong>Group</strong>, or <strong>Error (±)</strong>.</p>
                 <div class="table-wrap" id="dataTableWrap"></div>
                 <p id="dataError" class="error-banner hidden"></p>
             </div>
@@ -112,16 +138,34 @@
                     <span id="chartCellBadge" class="cell-badge">Neuron</span>
                     <h2 id="chartNameHeading">Scatter</h2>
                 </div>
-                <div class="segmented quick-chart-switcher" id="quickChartSwitcher" aria-label="Quick chart switch">
-                    <button type="button" class="seg-btn" data-quick-chart="scatter">Scatter &amp; Fit</button>
-                    <button type="button" class="seg-btn" data-quick-chart="bar">Bar</button>
-                    <button type="button" class="seg-btn" data-quick-chart="line">Line</button>
-                    <button type="button" class="seg-btn" data-quick-chart="histkde">Histogram</button>
-                    <button type="button" class="seg-btn" data-quick-chart="boxviolin">Box</button>
+                <div class="stage-controls-right">
+                    <select id="mobileChartSelect" class="mobile-chart-select" aria-label="Chart Type (mobile)"></select>
+                    <div class="segmented quick-chart-switcher" id="quickChartSwitcher" aria-label="Quick chart switch">
+                        <button type="button" class="seg-btn" data-quick-chart="scatter">Scatter &amp; Fit</button>
+                        <button type="button" class="seg-btn" data-quick-chart="bar">Bar</button>
+                        <button type="button" class="seg-btn" data-quick-chart="line">Line</button>
+                        <button type="button" class="seg-btn" data-quick-chart="histkde">Histogram</button>
+                        <button type="button" class="seg-btn" data-quick-chart="boxviolin">Box</button>
+                    </div>
                 </div>
             </div>
             <div id="statSummary" class="stat-summary"></div>
             <div class="chart-card" id="chartCard">
+                <!-- Minimalist Desmos / GeoGebra floating controls (Zoom +, Zoom -, Pan, Home) -->
+                <div class="desmos-controls" id="desmosControls" role="toolbar" aria-label="Graph navigation">
+                    <button type="button" class="desmos-btn" id="zoomInBtn" title="Zoom in" aria-label="Zoom in">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                    </button>
+                    <button type="button" class="desmos-btn" id="zoomOutBtn" title="Zoom out" aria-label="Zoom out">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>
+                    </button>
+                    <button type="button" class="desmos-btn active" id="panModeBtn" title="Toggle Pan mode" aria-label="Pan mode">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg>
+                    </button>
+                    <button type="button" class="desmos-btn" id="homeResetBtn" title="Reset view (Home)" aria-label="Reset view">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+                    </button>
+                </div>
                 <div class="chart-aspect-box" id="chartAspectBox" data-aspect="auto">
                     <div id="chartCanvas" class="chart-canvas"></div>
                 </div>
@@ -176,6 +220,15 @@
                             <option value="sem">Standard Error (SEM)</option>
                             <option value="ci95">95% Confidence Interval</option>
                         </select>
+                    </div>
+
+                    <div class="field" id="analysisBox">
+                        <label>Peak, Min &amp; Area Under Curve</label>
+                        <div class="toggle-grid">
+                            <label class="toggle"><input id="showMaxToggle" type="checkbox"> Max Peak</label>
+                            <label class="toggle"><input id="showMinToggle" type="checkbox"> Min Value</label>
+                            <label class="toggle"><input id="showAucToggle" type="checkbox"> Shade AUC</label>
+                        </div>
                     </div>
 
                     <div id="dynamicOptions"></div>
