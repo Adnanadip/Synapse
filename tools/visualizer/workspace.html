@@ -3,7 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Synapse | Visualizer Studio</title>
+    <title>Synapse — Data Visualizer Studio</title>
+    <meta name="description" content="Drop CSV, Excel, JSON, FASTA, or pasted tables and export publication-ready PNG, SVG, JPEG, or PDF charts.">
+    <meta name="theme-color" content="#111827">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Synapse — Data Visualizer Studio">
+    <meta property="og:description" content="Interactive scientific graphing studio with regressions, error bars, series toggles, and PDF export.">
+    <link rel="manifest" href="../../manifest.json">
+    <link rel="apple-touch-icon" href="../../asset/logo/logo-icon.svg">
     <link rel="icon" type="image/svg+xml" href="../../asset/logo/logo-icon.svg">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../../shared/css/theme.css">
@@ -11,9 +18,10 @@
     <link rel="stylesheet" href="./css/workspace.css">
     <script src="../../shared/js/theme-toggle.js"></script>
 
-    <!-- Browser-side charting & Excel parsing (zero backend required) -->
+    <!-- Browser-side charting, Excel parsing & PDF export (zero backend required) -->
     <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
 <body class="studio-body">
 
@@ -243,6 +251,7 @@
                             <select id="exportFormat">
                                 <option value="png">PNG (Raster)</option>
                                 <option value="svg">SVG (Vector)</option>
+                                <option value="pdf">PDF (A4 Document)</option>
                                 <option value="jpeg">JPEG</option>
                             </select>
                         </div>
