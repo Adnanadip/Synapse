@@ -253,6 +253,14 @@
 }
 
 @media (max-width: 520px) {
+    .ip-header-actions {
+        width: 100%;
+    }
+    .ip-header-actions .btn {
+        flex: 1;
+    }
     .field-row-2 { grid-template-columns: 1fr; }
     .doc-mode-seg { grid-template-columns: repeat(2, 1fr); }
+    .queue-pill button:first-child { max-width: 130px; }
+    .inspector-tabs .seg-btn { font-size: 0.72rem; padding: 0.34rem 0.25rem; }
 }
