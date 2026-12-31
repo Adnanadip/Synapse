@@ -1,7 +1,7 @@
 {
   "name": "Synapse — Biomedical Engineering Utilities",
   "short_name": "Synapse",
-  "description": "Fast, client-side data visualization and lab report cover page tools for biomedical engineering students.",
+  "description": "6 client-side, offline-ready utilities for biomedical engineering labs, reports, figures, and references.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -18,34 +18,34 @@
   ],
   "shortcuts": [
     {
-      "name": "Data Visualizer",
+      "name": "01 · Data Visualizer",
       "url": "./tools/visualizer/workspace.html?chart=scatter",
-      "description": "Open interactive chart studio"
+      "description": "Interactive 22-chart graphing studio"
     },
     {
-      "name": "PDF Studio",
-      "url": "./tools/pdf-studio/index.html",
-      "description": "Merge, organize, lay out, and sign PDFs"
-    },
-    {
-      "name": "Citation Generator",
-      "url": "./tools/citations/index.html",
-      "description": "DOI/PubMed lookup & IEEE/APA/PDF reference lists"
-    },
-    {
-      "name": "Text Analytics",
-      "url": "./tools/text-analytics/index.html",
-      "description": "Writing metrics, term coverage & PDF cleanup"
-    },
-    {
-      "name": "Image Processor",
-      "url": "./tools/image-processor/index.html",
-      "description": "Resize, compress to target KB, Lab-Sheet mode & auto-crop"
-    },
-    {
-      "name": "Cover Page Gen",
+      "name": "02 · Cover Page",
       "url": "./tools/coverpage/index.html",
-      "description": "Generate BUET lab report cover page"
+      "description": "Generate BUET lab report cover pages"
+    },
+    {
+      "name": "03 · PDF Studio",
+      "url": "./tools/pdf-studio/index.html",
+      "description": "Merge, layout A4, crop, paginate & sign PDFs"
+    },
+    {
+      "name": "04 · Text Analytics",
+      "url": "./tools/text-analytics/index.html",
+      "description": "Writing metrics, coverage & PDF cleanup"
+    },
+    {
+      "name": "05 · Images",
+      "url": "./tools/image-processor/index.html",
+      "description": "Resize, target-KB compress & Lab-Sheet mode"
+    },
+    {
+      "name": "06 · Citations",
+      "url": "./tools/citations/index.html",
+      "description": "DOI/PubMed lookup & IEEE/APA/PDF exports"
     }
   ]
 }
