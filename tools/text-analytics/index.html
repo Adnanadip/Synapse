@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Synapse — Text Analytics</title>
+    <meta name="description" content="Live word count, lexical diversity, readability, rubric keyword coverage, PDF-paste cleanup, and find & replace in your browser.">
+    <meta name="theme-color" content="#111827">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Synapse — Text Analytics">
+    <meta property="og:description" content="Clean, fast writing metrics, readability, term coverage, and PDF cleanup for lab reports and abstracts.">
+    <link rel="manifest" href="../../manifest.json">
+    <link rel="apple-touch-icon" href="../../asset/logo/logo-icon.svg">
+    <link rel="icon" type="image/svg+xml" href="../../asset/logo/logo-icon.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../shared/css/theme.css">
+    <link rel="stylesheet" href="../../shared/css/layout.css">
+    <link rel="stylesheet" href="./text-analytics.css">
+    <script src="../../shared/js/theme-toggle.js"></script>
+</head>
+<body>
+
+    <header class="app-topbar">
+        <div class="topbar-left">
+            <a href="../../index.html" class="brand-mark">
+                <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                    <rect class="logo-bg" width="32" height="32" rx="8"/>
+                    <path class="logo-stroke" d="M8.5 21.5C11.5 21.5 13 10.5 16 10.5C19 10.5 20.5 21.5 23.5 21.5" stroke-width="2.1" stroke-linecap="round"/>
+                    <circle class="logo-node" cx="8.5" cy="21.5" r="2.2"/>
+                    <circle class="logo-node" cx="23.5" cy="21.5" r="2.2"/>
+                    <circle class="logo-accent" cx="16" cy="10.5" r="2.3"/>
+                </svg>
+                <span>Synapse</span>
+            </a>
+            <span class="crumb-sep">/</span>
+            <span class="crumb-current">Text Analytics</span>
+        </div>
+
+        <nav class="topbar-nav" aria-label="Primary tools">
+            <a href="../../index.html" class="nav-pill">Overview</a>
+            <a href="../visualizer/workspace.html?chart=scatter" class="nav-pill">Data Visualizer</a>
+            <a href="../pdf-studio/index.html" class="nav-pill">PDF Studio</a>
+            <a href="../citations/index.html" class="nav-pill">Citations</a>
+            <a href="./index.html" class="nav-pill active">Text Analytics</a>
+            <a href="../coverpage/index.html" class="nav-pill">Cover Page</a>
+        </nav>
+
+        <div class="topbar-right">
+            <div class="theme-segmented" role="group" aria-label="Theme">
+                <button type="button" class="theme-seg-btn" data-theme-choice="light" title="Light mode">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                </button>
+                <button type="button" class="theme-seg-btn" data-theme-choice="dark" title="Dark mode">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="page-shell ta-shell">
+
+        <header class="ta-header">
+            <div>
+                <h1>Text Analytics</h1>
+                <p>Clean metrics, lexical diversity, term coverage, and PDF-paste cleanup for lab reports and abstracts.</p>
+            </div>
+            <div class="ta-header-actions">
+                <button type="button" id="copySummaryBtn" class="btn btn-sm btn-primary">Copy Summary</button>
+                <button type="button" id="exportTxtBtn" class="btn btn-sm btn-outline">.txt</button>
+                <button type="button" id="exportJsonBtn" class="btn btn-sm btn-outline">.json</button>
+            </div>
+        </header>
+
+        <p id="textStatus" class="status-banner hidden"></p>
+
+        <section class="ta-grid">
+
+            <!-- LEFT: EDITOR + CLEANUP -->
+            <div class="bento-card stack-card">
+                <div class="cleanup-bar">
+                    <div class="cleanup-group">
+                        <button type="button" id="fixPdfBtn" class="btn btn-sm btn-outline" title="Rejoin hyphenated splits & strip mid-sentence newlines">Fix PDF Paste</button>
+                        <button type="button" id="normSpaceBtn" class="btn btn-sm btn-outline" title="Remove extra spaces and duplicate blank lines">Clean Spaces</button>
+                        <select id="caseSelect" class="ta-select" aria-label="Convert case">
+                            <option value="">Case…</option>
+                            <option value="sentence">Sentence case</option>
+                            <option value="title">Title Case</option>
+                            <option value="upper">UPPERCASE</option>
+                            <option value="lower">lowercase</option>
+                        </select>
+                    </div>
+                    <div class="cleanup-group">
+                        <button type="button" id="undoBtn" class="btn btn-sm btn-ghost" disabled>Undo</button>
+                        <button type="button" id="uploadTextBtn" class="btn btn-sm btn-outline">Open File</button>
+                        <input id="fileUploadInput" type="file" accept=".txt,.md,text/plain" hidden>
+                        <button type="button" id="copyTextBtn" class="btn btn-sm btn-outline">Copy</button>
+                        <button type="button" id="clearTextBtn" class="btn btn-sm btn-ghost">Clear</button>
+                    </div>
+                </div>
+
+                <textarea id="textInput" class="ta-editor" placeholder="Paste your abstract, lab report paragraph, or presentation script here... (auto-saved locally)"></textarea>
+
+                <div class="target-row">
+                    <div class="target-input-wrap">
+                        <label for="wordTargetInput">Word target:</label>
+                        <input id="wordTargetInput" class="ta-input tabular" type="number" min="0" placeholder="e.g. 250">
+                    </div>
+                    <div id="targetBarWrap" class="target-bar-wrap hidden">
+                        <div class="target-bar-track"><div id="targetBarFill" class="target-bar-fill"></div></div>
+                        <span id="targetBarLabel" class="target-label tabular"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: LIVE METRICS + TABBED INSPECTOR -->
+            <div class="bento-card stack-card">
+                <div class="metrics-grid">
+                    <div class="metric-box">
+                        <span class="metric-label">Words</span>
+                        <span id="statWords" class="metric-val tabular">0</span>
+                        <span id="statUnique" class="metric-sub tabular">0 unique</span>
+                    </div>
+                    <div class="metric-box">
+                        <span class="metric-label">Characters</span>
+                        <span id="statChars" class="metric-val tabular">0</span>
+                        <span id="statCharsNoSpace" class="metric-sub tabular">0 no spaces</span>
+                    </div>
+                    <div class="metric-box">
+                        <span class="metric-label">Lexical Div.</span>
+                        <span id="statTtr" class="metric-val tabular">—</span>
+                        <span id="statDivLabel" class="metric-sub">—</span>
+                    </div>
+                    <div class="metric-box">
+                        <span class="metric-label">Sentences</span>
+                        <span id="statSentences" class="metric-val tabular">0</span>
+                        <span class="metric-sub"><span id="statParagraphs" class="tabular">0</span> paragraphs</span>
+                    </div>
+                    <div class="metric-box">
+                        <span class="metric-label">Read Time</span>
+                        <span id="statReadTime" class="metric-val tabular">0s</span>
+                        <span class="metric-sub">225 wpm</span>
+                    </div>
+                    <div class="metric-box">
+                        <span class="metric-label">Speak Time</span>
+                        <span id="statSpeakTime" class="metric-val tabular">0s</span>
+                        <span class="metric-sub">135 wpm</span>
+                    </div>
+                </div>
+
+                <div class="segmented inspector-tabs" role="tablist">
+                    <button type="button" class="seg-btn inspector-tab active" data-tab="keywords">Keywords</button>
+                    <button type="button" class="seg-btn inspector-tab" data-tab="coverage">Coverage</button>
+                    <button type="button" class="seg-btn inspector-tab" data-tab="quality">Quality</button>
+                    <button type="button" class="seg-btn inspector-tab" data-tab="find">Find</button>
+                </div>
+
+                <!-- Keywords Pane -->
+                <div class="inspector-pane active" data-pane="keywords">
+                    <div class="pane-bar">
+                        <span class="sub-label">Top Words</span>
+                        <label class="toggle-inline"><input id="hideStopwords" type="checkbox" checked> Hide stopwords</label>
+                    </div>
+                    <div id="keywordList" class="kw-list"></div>
+                    <div class="divider"></div>
+                    <span class="sub-label">Repeated 2-Word Phrases</span>
+                    <div id="bigramList" class="pill-wrap"></div>
+                </div>
+
+                <!-- Coverage Pane -->
+                <div class="inspector-pane" data-pane="coverage">
+                    <div class="pane-bar">
+                        <span class="sub-label">Rubric / Target Terms</span>
+                        <span id="coverageBadge" class="badge tabular">0 terms</span>
+                    </div>
+                    <textarea id="coverageTerms" class="cov-textarea" placeholder="Paste rubric or required keywords (comma or newline separated)&#10;e.g. biosensor, sensitivity, calibration, ECG"></textarea>
+                    <div id="coverageResults" class="pill-wrap"></div>
+                </div>
+
+                <!-- Quality Pane -->
+                <div class="inspector-pane" data-pane="quality">
+                    <div class="quality-mini-grid">
+                        <div class="metric-box">
+                            <span class="metric-label">FK Grade</span>
+                            <span id="readabilityGrade" class="metric-val tabular">—</span>
+                        </div>
+                        <div class="metric-box">
+                            <span class="metric-label">Ease</span>
+                            <span id="readingEaseVal" class="metric-val tabular">—</span>
+                        </div>
+                        <div class="metric-box">
+                            <span class="metric-label">Avg Sent.</span>
+                            <span id="avgSentVal" class="metric-val tabular">—</span>
+                        </div>
+                    </div>
+                    <div class="pane-bar">
+                        <span class="sub-label">Long Sentences (&gt; 30 words)</span>
+                        <span id="longSentCount" class="badge tabular">0</span>
+                    </div>
+                    <div id="longSentencesList" class="flag-list"></div>
+                    <div class="divider"></div>
+                    <div class="pane-bar">
+                        <span class="sub-label">Passive Voice Flags</span>
+                        <span id="passiveCount" class="badge tabular">0</span>
+                    </div>
+                    <div id="passiveSamplesList" class="pill-wrap"></div>
+                </div>
+
+                <!-- Find & Replace Pane -->
+                <div class="inspector-pane" data-pane="find">
+                    <div class="find-grid">
+                        <input id="findInput" class="ta-input" type="text" placeholder="Find...">
+                        <input id="replaceInput" class="ta-input" type="text" placeholder="Replace with...">
+                        <div class="pane-bar">
+                            <label class="toggle-inline"><input id="matchCaseToggle" type="checkbox"> Match case</label>
+                            <span id="findCount" class="muted-text tabular">0 matches</span>
+                        </div>
+                        <button type="button" id="replaceAllBtn" class="btn btn-sm btn-primary">Replace All</button>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="./js/analyzer.js"></script>
+    <script src="./js/text-analytics.js"></script>
+</body>
+</html>

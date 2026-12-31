@@ -33,6 +33,11 @@
       "description": "DOI/PubMed lookup & IEEE/APA/PDF reference lists"
     },
     {
+      "name": "Text Analytics",
+      "url": "./tools/text-analytics/index.html",
+      "description": "Writing metrics, term coverage & PDF cleanup"
+    },
+    {
       "name": "Cover Page Gen",
       "url": "./tools/coverpage/index.html",
       "description": "Generate BUET lab report cover page"
