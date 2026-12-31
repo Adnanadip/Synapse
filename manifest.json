@@ -38,6 +38,11 @@
       "description": "Writing metrics, term coverage & PDF cleanup"
     },
     {
+      "name": "Image Processor",
+      "url": "./tools/image-processor/index.html",
+      "description": "Resize, compress to target KB, Lab-Sheet mode & auto-crop"
+    },
+    {
       "name": "Cover Page Gen",
       "url": "./tools/coverpage/index.html",
       "description": "Generate BUET lab report cover page"

@@ -1,0 +1,266 @@
+/* Synapse Image Processor — Minimalist Neutral Bento SaaS Styles */
+
+.ip-shell {
+    max-width: 1280px;
+    overflow-x: hidden;
+}
+
+.ip-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.2rem;
+}
+
+.ip-header h1 {
+    font-size: clamp(1.45rem, 2.6vw, 1.85rem);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+}
+
+.ip-header p {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-top: 0.2rem;
+}
+
+.ip-header-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.status-banner {
+    margin-bottom: 0.9rem;
+    padding: 0.58rem 0.85rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--badge-green-border);
+    background-color: var(--badge-green-bg);
+    color: var(--badge-green-fg);
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.status-banner.error {
+    border-color: var(--badge-coral-border);
+    background-color: var(--badge-coral-bg);
+    color: var(--badge-coral-fg);
+}
+
+.ip-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+}
+
+.ip-grid > *,
+.field,
+.field-row-2 > * {
+    min-width: 0;
+}
+
+.stack-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.drop-zone {
+    border: 1.5px dashed var(--border-hover);
+    background-color: var(--bg-surface-inset);
+    border-radius: var(--radius-md);
+    padding: 1.05rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all var(--ease);
+}
+
+.drop-zone:hover, .drop-zone.dragover {
+    border-color: var(--text-primary);
+    background-color: var(--bg-surface-elevated);
+}
+
+.drop-title { font-size: 0.86rem; font-weight: 600; }
+.drop-sub { font-size: 0.74rem; color: var(--text-muted); margin-top: 0.15rem; }
+
+.queue-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+.queue-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    background: var(--bg-surface-inset);
+    border: 1px solid var(--border-tech);
+    border-radius: var(--radius-pill);
+    padding: 0.16rem 0.25rem 0.16rem 0.65rem;
+    font-size: 0.73rem;
+}
+
+.queue-pill.active {
+    background: var(--accent-primary);
+    border-color: var(--accent-primary);
+    color: var(--accent-primary-fg);
+}
+
+.queue-pill button {
+    background: transparent;
+    border: none;
+    color: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    max-width: 150px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.queue-pill .del-q {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    font-size: 0.88rem;
+    line-height: 1;
+    opacity: 0.75;
+}
+
+.section-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.section-title { font-size: 0.82rem; font-weight: 600; color: var(--text-secondary); }
+.size-readout { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+
+.preview-box {
+    min-height: 340px;
+    max-height: 62dvh;
+    background: var(--checker-a);
+    background-image:
+        linear-gradient(45deg, var(--checker-b) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--checker-b) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--checker-b) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--checker-b) 75%);
+    background-size: 18px 18px;
+    background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+    border: 1px solid var(--border-tech);
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.9rem;
+    overflow: auto;
+}
+
+.preview-box img {
+    max-width: 100%;
+    max-height: 56dvh;
+    width: auto;
+    height: auto;
+    border-radius: 3px;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.14);
+}
+
+.empty-preview {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    text-align: center;
+    max-width: 300px;
+}
+
+/* Controls */
+.inspector-tabs {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.inspector-pane {
+    display: none;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.inspector-pane.active { display: flex; }
+
+.field { display: flex; flex-direction: column; gap: 0.28rem; }
+.field label { font-size: 0.76rem; font-weight: 500; color: var(--text-secondary); }
+
+.field input[type="number"],
+.field select {
+    width: 100%;
+    min-width: 0;
+    background: var(--bg-surface-inset);
+    border: 1px solid var(--border-tech);
+    color: var(--text-primary);
+    border-radius: var(--radius-sm);
+    padding: 0.44rem 0.65rem;
+    font-size: 0.84rem;
+}
+
+.field input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent-primary);
+}
+
+.field-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+}
+
+.btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.toggle-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+
+.toggle-inline input { accent-color: var(--accent-primary); }
+
+.sub-label { font-size: 0.74rem; font-weight: 600; color: var(--text-secondary); }
+.muted-text { font-size: 0.76rem; color: var(--text-muted); }
+.divider { height: 1px; background: var(--border-tech); }
+.full-width { width: 100%; }
+
+.doc-mode-seg {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+}
+
+@media (max-width: 920px) {
+    .ip-grid { grid-template-columns: 1fr; }
+    .preview-box { min-height: 260px; }
+}
+
+@media (max-width: 520px) {
+    .ip-header-actions {
+        width: 100%;
+    }
+    .ip-header-actions .btn {
+        flex: 1;
+    }
+    .field-row-2 { grid-template-columns: 1fr; }
+    .doc-mode-seg { grid-template-columns: repeat(2, 1fr); }
+    .queue-pill button:first-child { max-width: 130px; }
+    .inspector-tabs .seg-btn { font-size: 0.72rem; padding: 0.34rem 0.25rem; }
+}
