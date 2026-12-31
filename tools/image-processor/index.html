@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Synapse — Image Processor</title>
+    <meta name="description" content="Resize, compress to target KB, auto-crop borders, apply Lab-Sheet sharpening mode, convert PNG/JPG/WebP, and batch export ZIP in your browser.">
+    <meta name="theme-color" content="#111827">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Synapse — Image Processor">
+    <meta property="og:description" content="Fast client-side image resizer, compressor, Lab-Sheet enhancer, and auto-cropper for reports and portals.">
+    <link rel="manifest" href="../../manifest.json">
+    <link rel="apple-touch-icon" href="../../asset/logo/logo-icon.svg">
+    <link rel="icon" type="image/svg+xml" href="../../asset/logo/logo-icon.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../shared/css/theme.css">
+    <link rel="stylesheet" href="../../shared/css/layout.css">
+    <link rel="stylesheet" href="./image-processor.css">
+    <script src="../../shared/js/theme-toggle.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+</head>
+<body>
+
+    <header class="app-topbar">
+        <div class="topbar-left">
+            <a href="../../index.html" class="brand-mark">
+                <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                    <rect class="logo-bg" width="32" height="32" rx="8"/>
+                    <path class="logo-stroke" d="M8.5 21.5C11.5 21.5 13 10.5 16 10.5C19 10.5 20.5 21.5 23.5 21.5" stroke-width="2.1" stroke-linecap="round"/>
+                    <circle class="logo-node" cx="8.5" cy="21.5" r="2.2"/>
+                    <circle class="logo-node" cx="23.5" cy="21.5" r="2.2"/>
+                    <circle class="logo-accent" cx="16" cy="10.5" r="2.3"/>
+                </svg>
+                <span>Synapse</span>
+            </a>
+            <span class="crumb-sep">/</span>
+            <span class="crumb-current">Image Processor</span>
+        </div>
+
+        <nav class="topbar-nav" aria-label="Primary tools">
+            <a href="../../index.html" class="nav-pill">Overview</a>
+            <a href="../visualizer/workspace.html?chart=scatter" class="nav-pill">Data Visualizer</a>
+            <a href="../pdf-studio/index.html" class="nav-pill">PDF Studio</a>
+            <a href="../citations/index.html" class="nav-pill">Citations</a>
+            <a href="../text-analytics/index.html" class="nav-pill">Text Analytics</a>
+            <a href="./index.html" class="nav-pill active">Images</a>
+            <a href="../coverpage/index.html" class="nav-pill">Cover Page</a>
+        </nav>
+
+        <div class="topbar-right">
+            <div class="theme-segmented" role="group" aria-label="Theme">
+                <button type="button" class="theme-seg-btn" data-theme-choice="light" title="Light mode">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                </button>
+                <button type="button" class="theme-seg-btn" data-theme-choice="dark" title="Dark mode">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="page-shell ip-shell">
+
+        <header class="ip-header">
+            <div>
+                <h1>Image Processor</h1>
+                <p>Resize, compress to target KB, auto-crop borders, sharpen lab sheets, and batch convert privately.</p>
+            </div>
+            <div class="ip-header-actions">
+                <button type="button" id="batchZipBtn" class="btn btn-sm btn-outline" disabled>Batch Export ZIP</button>
+                <button type="button" id="downloadBtn" class="btn btn-sm btn-primary" disabled>Download Image</button>
+            </div>
+        </header>
+
+        <p id="imgStatus" class="status-banner hidden"></p>
+
+        <section class="ip-grid">
+
+            <!-- LEFT: DROPZONE, QUEUE & LIVE PREVIEW -->
+            <div class="bento-card stack-card">
+                <div id="imgDropZone" class="drop-zone" tabindex="0">
+                    <input id="imgFileInput" type="file" accept="image/*" multiple hidden>
+                    <p class="drop-title">Drop PNG, JPG, or WebP images</p>
+                    <p class="drop-sub">supports batch uploads · processed locally on your device</p>
+                </div>
+
+                <div id="imgQueue" class="queue-wrap hidden"></div>
+
+                <div class="section-bar">
+                    <span id="queueCount" class="badge tabular">0 images</span>
+                    <div id="sizeReadout" class="size-readout"></div>
+                </div>
+
+                <div id="previewBox" class="preview-box">
+                    <div class="empty-preview">Drop one or more images to resize, compress, auto-crop, or apply Lab-Sheet mode.</div>
+                </div>
+            </div>
+
+            <!-- RIGHT: CLEAN TABBED CONTROLS -->
+            <div class="bento-card stack-card">
+                <div class="segmented inspector-tabs" role="tablist">
+                    <button type="button" class="seg-btn inspector-tab active" data-tab="resize">Resize &amp; Crop</button>
+                    <button type="button" class="seg-btn inspector-tab" data-tab="enhance">Lab Mode</button>
+                    <button type="button" class="seg-btn inspector-tab" data-tab="export">Compress</button>
+                </div>
+
+                <!-- Resize & Crop Pane -->
+                <div class="inspector-pane active" data-pane="resize">
+                    <div class="field-row-2">
+                        <div class="field">
+                            <label for="resizeW">Width (px)</label>
+                            <input id="resizeW" type="number" min="16" placeholder="Auto">
+                        </div>
+                        <div class="field">
+                            <label for="resizeH">Height (px)</label>
+                            <input id="resizeH" type="number" min="16" placeholder="Auto">
+                        </div>
+                    </div>
+                    <label class="toggle-inline"><input id="lockAspectToggle" type="checkbox" checked> Lock aspect ratio</label>
+
+                    <span class="sub-label">Quick Scale &amp; Presets</span>
+                    <div class="btn-row">
+                        <button type="button" class="btn btn-sm btn-outline" data-scale="0.25">25%</button>
+                        <button type="button" class="btn btn-sm btn-outline" data-scale="0.5">50%</button>
+                        <button type="button" class="btn btn-sm btn-outline" data-scale="0.75">75%</button>
+                        <button type="button" class="btn btn-sm btn-outline" data-scale="1">100%</button>
+                        <button type="button" class="btn btn-sm btn-outline" data-preset-w="1050">IEEE Col</button>
+                        <button type="button" class="btn btn-sm btn-outline" data-preset-w="1080">1080px</button>
+                    </div>
+
+                    <div class="divider"></div>
+
+                    <span class="sub-label">Transform</span>
+                    <div class="btn-row">
+                        <button type="button" id="rotateBtn" class="btn btn-sm btn-outline">Rotate 90°</button>
+                        <button type="button" id="flipHBtn" class="btn btn-sm btn-outline">Flip H</button>
+                        <button type="button" id="flipVBtn" class="btn btn-sm btn-outline">Flip V</button>
+                    </div>
+
+                    <div class="divider"></div>
+
+                    <label class="toggle-inline"><input id="autoCropToggle" type="checkbox"> <strong>Auto-Crop / Trim Borders</strong></label>
+                    <div id="autoCropOpts" class="hidden" style="display:flex;flex-direction:column;gap:0.55rem;">
+                        <div class="field">
+                            <label for="cropTolInput">Edge Tolerance: <strong id="cropTolVal">26</strong></label>
+                            <input id="cropTolInput" type="range" min="5" max="80" value="26">
+                        </div>
+                        <div class="field">
+                            <label for="cropPadInput">Safe Padding: <strong id="cropPadVal">8</strong> px</label>
+                            <input id="cropPadInput" type="range" min="0" max="40" value="8">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Enhance / Lab-Sheet Mode Pane -->
+                <div class="inspector-pane" data-pane="enhance">
+                    <span class="sub-label">Document / Lab-Sheet Preset</span>
+                    <div class="segmented doc-mode-seg" id="docModeGroup">
+                        <button type="button" class="seg-btn active" data-doc-mode="original">Original</button>
+                        <button type="button" class="seg-btn" data-doc-mode="magic">Lab Sheet</button>
+                        <button type="button" class="seg-btn" data-doc-mode="bw">Crisp B&amp;W</button>
+                        <button type="button" class="seg-btn" data-doc-mode="gray">Print Gray</button>
+                    </div>
+                    <p class="muted-text">Lab Sheet lifts dim gray paper backgrounds to white and lightly sharpens handwriting &amp; diagrams.</p>
+
+                    <div class="divider"></div>
+
+                    <div class="field">
+                        <label for="brightnessInput">Brightness: <strong id="brightnessVal">100</strong>%</label>
+                        <input id="brightnessInput" type="range" min="50" max="160" value="100">
+                    </div>
+                    <div class="field">
+                        <label for="contrastInput">Contrast: <strong id="contrastVal">100</strong>%</label>
+                        <input id="contrastInput" type="range" min="50" max="180" value="100">
+                    </div>
+                    <div class="field">
+                        <label for="saturationInput">Saturation: <strong id="saturationVal">100</strong>%</label>
+                        <input id="saturationInput" type="range" min="0" max="180" value="100">
+                    </div>
+                    <button type="button" id="resetAdjustBtn" class="btn btn-sm btn-outline">Reset Adjustments</button>
+                </div>
+
+                <!-- Compress & Export Pane -->
+                <div class="inspector-pane" data-pane="export">
+                    <div class="field">
+                        <label for="formatSelect">Output Format</label>
+                        <select id="formatSelect">
+                            <option value="image/jpeg" selected>JPEG (Smallest for photos)</option>
+                            <option value="image/webp">WebP (Modern compressed)</option>
+                            <option value="image/png">PNG (Lossless / crisp plots)</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="qualityInput">Quality: <strong id="qualityVal">85</strong>%</label>
+                        <input id="qualityInput" type="range" min="10" max="100" value="85">
+                    </div>
+                    <div class="field">
+                        <label for="targetKbInput">Target Max Size (KB, optional)</label>
+                        <input id="targetKbInput" type="number" min="0" placeholder="e.g. 500 for portal upload">
+                        <span class="muted-text">Auto-tunes JPEG/WebP quality to stay under your limit.</span>
+                    </div>
+                    <label class="toggle-inline"><input id="whiteBgToggle" type="checkbox" checked> White background for transparent PNGs</label>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="./js/processor.js"></script>
+    <script src="./js/image-processor.js"></script>
+</body>
+</html>
