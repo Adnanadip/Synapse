@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Synapse — About</title>
+    <meta name="description" content="About Synapse and its creator Adnan Adib Khan — biomedical engineering utilities built for BUET students.">
+    <meta name="theme-color" content="#111827">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="About Synapse">
+    <meta property="og:description" content="Why Synapse exists, how it works privately in your browser, and the student behind it.">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" href="./asset/logo/logo-icon.svg">
+    <link rel="icon" type="image/svg+xml" href="./asset/logo/logo-icon.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./shared/css/theme.css">
+    <link rel="stylesheet" href="./shared/css/layout.css">
+    <link rel="stylesheet" href="./shared/css/about.css">
+    <script src="./shared/js/theme-toggle.js"></script>
+    <script src="./shared/js/pwa.js"></script>
+</head>
+<body>
+
+    <header class="app-topbar">
+        <div class="topbar-left">
+            <a href="./index.html" class="brand-mark">
+                <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                    <rect class="logo-bg" width="32" height="32" rx="8"/>
+                    <path class="logo-stroke" d="M8.5 21.5C11.5 21.5 13 10.5 16 10.5C19 10.5 20.5 21.5 23.5 21.5" stroke-width="2.1" stroke-linecap="round"/>
+                    <circle class="logo-node" cx="8.5" cy="21.5" r="2.2"/>
+                    <circle class="logo-node" cx="23.5" cy="21.5" r="2.2"/>
+                    <circle class="logo-accent" cx="16" cy="10.5" r="2.3"/>
+                </svg>
+                <span>Synapse</span>
+            </a>
+            <span class="crumb-sep">/</span>
+            <span class="crumb-current">About</span>
+        </div>
+
+        <nav class="topbar-nav" aria-label="Primary tools">
+            <a href="./index.html" class="nav-pill">Overview</a>
+            <a href="./tools/visualizer/workspace.html?chart=scatter" class="nav-pill">Data Visualizer</a>
+            <a href="./tools/coverpage/index.html" class="nav-pill">Cover Page</a>
+            <a href="./tools/pdf-studio/index.html" class="nav-pill">PDF Studio</a>
+            <a href="./tools/text-analytics/index.html" class="nav-pill">Text Analytics</a>
+            <a href="./tools/image-processor/index.html" class="nav-pill">Images</a>
+            <a href="./tools/citations/index.html" class="nav-pill">Citations</a>
+        </nav>
+
+        <div class="topbar-right">
+            <div class="theme-segmented" role="group" aria-label="Theme">
+                <button type="button" class="theme-seg-btn" data-theme-choice="light" title="Light mode">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                </button>
+                <button type="button" class="theme-seg-btn" data-theme-choice="dark" title="Dark mode">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="page-shell about-shell">
+
+        <!-- Creator Hero -->
+        <section class="bento-card about-hero">
+            <div class="creator-avatar" aria-hidden="true">AA</div>
+            <div>
+                <div class="about-hero-meta">
+                    <span class="badge badge-live"><span class="badge-dot"></span>Creator</span>
+                    <span class="badge">BUET · Biomedical Engineering</span>
+                </div>
+                <h1>Adnan Adib Khan</h1>
+                <p>Biomedical Engineering student at BUET building fast, clean, zero-upload tools to take the friction out of weekly lab reports, graphs, PDFs, and citations — on both laptop and phone.</p>
+                <div class="about-actions">
+                    <a href="https://github.com/Adnanadip" target="_blank" rel="noopener" class="btn btn-primary btn-sm">GitHub Profile &nearr;</a>
+                    <a href="https://github.com/Adnanadip/Synapse" target="_blank" rel="noopener" class="btn btn-outline btn-sm">View Source Repo</a>
+                    <a href="./index.html" class="btn btn-ghost btn-sm">&larr; Back to Tools</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="about-grid">
+
+            <!-- Why Synapse -->
+            <article class="bento-card about-card span-6">
+                <h2>Why I Built Synapse</h2>
+                <p>Every week as an engineering student meant jumping between five ad-heavy websites just to merge a PDF, fix Excel's clunky chart axes, format a BUET cover page, resize a figure under a portal's KB limit, or grab an IEEE citation.</p>
+                <p style="margin-top:0.65rem;">Synapse puts those six daily workflows into one calm, fast, distraction-free workspace that runs directly in your browser — with zero ads, zero logins, and zero file uploads.</p>
+            </article>
+
+            <!-- Privacy & Architecture -->
+            <article class="bento-card about-card span-6">
+                <h2>Privacy &amp; Data Storage</h2>
+                <p>Your lab datasets, handwritten scans, cover pages, drafts, and signatures never leave your device. Synapse runs completely client-side using vanilla HTML/CSS/JS plus lightweight browser libraries.</p>
+                <div class="about-actions" style="margin-top:0.9rem;">
+                    <span id="offlineStatusBadge" class="badge badge-live">Offline-ready</span>
+                    <button type="button" class="btn btn-sm btn-outline" data-clear-local-data>Clear Local Data</button>
+                </div>
+            </article>
+
+            <!-- Design Principles -->
+            <article class="bento-card about-card span-12">
+                <h2>Design Principles</h2>
+                <div class="principle-list">
+                    <div class="principle-box">
+                        <strong>Zero Backend</strong>
+                        <span>Static HTML, CSS, and JavaScript — runs locally, on GitHub Pages, or offline as an installed PWA.</span>
+                    </div>
+                    <div class="principle-box">
+                        <strong>Mobile-First Workflows</strong>
+                        <span>Every tool adapts cleanly for phones with thumb-friendly controls, Pointer Events, and compact tabs.</span>
+                    </div>
+                    <div class="principle-box">
+                        <strong>Strictly Minimal UI</strong>
+                        <span>Neutral surfaces, hairline borders, and generous spacing so your data and figures stay the focus.</span>
+                    </div>
+                    <div class="principle-box">
+                        <strong>No Bloat</strong>
+                        <span>Six focused, deeply useful tools instead of dozens of shallow gimmicks you only open once.</span>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Complete 6-Tool Suite -->
+            <article class="bento-card about-card span-12">
+                <h2>The 6-Tool Suite (v1.0)</h2>
+                <div class="tool-index-list">
+                    <a href="./tools/visualizer/workspace.html?chart=scatter" class="tool-index-item">
+                        <span><span class="tool-index-num">01</span>Data Visualizer</span>
+                        <span>&rarr;</span>
+                    </a>
+                    <a href="./tools/coverpage/index.html" class="tool-index-item">
+                        <span><span class="tool-index-num">02</span>Cover Page</span>
+                        <span>&rarr;</span>
+                    </a>
+                    <a href="./tools/pdf-studio/index.html" class="tool-index-item">
+                        <span><span class="tool-index-num">03</span>PDF Studio</span>
+                        <span>&rarr;</span>
+                    </a>
+                    <a href="./tools/text-analytics/index.html" class="tool-index-item">
+                        <span><span class="tool-index-num">04</span>Text Analytics</span>
+                        <span>&rarr;</span>
+                    </a>
+                    <a href="./tools/image-processor/index.html" class="tool-index-item">
+                        <span><span class="tool-index-num">05</span>Image Processor</span>
+                        <span>&rarr;</span>
+                    </a>
+                    <a href="./tools/citations/index.html" class="tool-index-item">
+                        <span><span class="tool-index-num">06</span>Citation Generator</span>
+                        <span>&rarr;</span>
+                    </a>
+                </div>
+            </article>
+
+        </section>
+
+        <footer class="about-footer">
+            <span>Synapse v1.0 · MIT License</span>
+            <a href="./docs/TDD.md" style="color:var(--text-secondary);text-decoration:none;">Technical Docs (PRD / SRS / TDD) &rarr;</a>
+        </footer>
+
+    </main>
+
+    <script>window.SynapseData && window.SynapseData.registerServiceWorker('./sw.js');</script>
+</body>
+</html>

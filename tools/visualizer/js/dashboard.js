@@ -17,18 +17,22 @@
         if (!items.length) return '';
         return `<section class="cat">
           <h2>
-            <span class="cat-title"><i class="accent-dot" style="background:${c.accent}"></i>${esc(c.name)}</span>
+            <span>${esc(c.name)}</span>
             <span class="cat-count tabular">${items.length}</span>
           </h2>
           <div class="grid-container">
             ${items.map(x => `
               <a class="viz-card" href="./workspace.html?chart=${encodeURIComponent(x.id)}">
                 <div class="viz-card-top">
-                  <span class="viz-card-cat"><i class="accent-dot" style="background:${c.accent}"></i>${esc(x.cell)}</span>
+                  <span class="viz-card-cell">${esc(x.cell)}</span>
                   <span class="badge">${x.engine === 'svg' ? 'SVG' : 'Interactive'}</span>
                 </div>
                 <h2>${esc(x.name)}</h2>
                 <p>${esc(x.desc)}</p>
+                <div class="viz-card-footer">
+                  <span class="viz-card-cell">Open chart</span>
+                  <span class="viz-card-arrow">&rarr;</span>
+                </div>
               </a>`).join('')}
           </div>
         </section>`;
