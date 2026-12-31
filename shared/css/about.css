@@ -57,6 +57,23 @@
     gap: 0.5rem;
 }
 
+.interest-pills {
+    margin-top: 0.8rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.38rem;
+}
+
+.tile-tag {
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    background-color: var(--bg-surface-inset);
+    border: 1px solid var(--border-tech);
+    border-radius: var(--radius-pill);
+    padding: 0.22rem 0.62rem;
+}
+
 .about-grid {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
