@@ -574,9 +574,29 @@
     } finally { hideLoading(); }
   });
 
-  // Auto-attach cover page when redirected from Cover Page Gen
+  // Auto-attach cover page or chart image when redirected from another Synapse tool
+  async function attachPendingImage() {
+    if (!window.SynapseBridge) return;
+    try {
+      const saved = await window.SynapseBridge.consumePendingImage();
+      if (!saved || !saved.dataUrl) return;
+      pages.push({
+        id: `p_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        kind: 'image',
+        src: saved.dataUrl,
+        thumb: saved.dataUrl,
+        rotation: 0,
+        filter: 'original',
+        label: saved.name || 'Synapse_Chart.png'
+      });
+      renderOrganizeGrid();
+      setStatus(`Added "${saved.name || 'Synapse_Chart.png'}" from Data Visualizer.`);
+    } catch (_) {}
+  }
+
   const params = new URLSearchParams(window.location.search);
   if (params.get('attach') === 'cover') attachCoverPage();
+  else if (params.get('attach') === 'image') attachPendingImage();
   renderOrganizeGrid();
   syncToolPdfInfo();
 })();

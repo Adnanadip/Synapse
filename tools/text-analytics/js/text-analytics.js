@@ -271,6 +271,20 @@
     download(body, 'synapse-text-report.txt', 'text/plain;charset=utf-8');
   });
 
+  const wcBtn = $('#sendWordCloudBtn');
+  if (wcBtn) {
+    wcBtn.addEventListener('click', () => {
+      if (!lastKeywords.length) return flash('Type or paste some text first to extract keywords.', true);
+      const rows = lastKeywords.slice(0, 40).map(k => ({ Term: k.term, Count: k.count }));
+      try {
+        localStorage.setItem('synapse-handoff-wordcloud', JSON.stringify({ title: 'Text Analytics Keywords', rows }));
+        window.location.href = '../visualizer/workspace.html?chart=wordcloud&import=text';
+      } catch (_) {
+        flash('Could not hand off keywords to Data Visualizer.', true);
+      }
+    });
+  }
+
   $('#exportJsonBtn').addEventListener('click', () => {
     const stats = lastStats || A.analyze($('#textInput').value);
     const payload = {

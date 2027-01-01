@@ -146,5 +146,42 @@ window.SynapseViz.Exporter = (() => {
     downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `${safeName(title)}.csv`);
   }
 
-  return { exportChart, exportCSV };
+  async function renderChartToDataUrl(container, engine, dpi, canvasMode) {
+    const scale = Math.min(3, Math.max(1, (Number(dpi) || 300) / 96));
+    const bg = canvasMode === 'light' ? '#FFFFFF' : '#121417';
+
+    if (engine === 'plotly' && window.Plotly) {
+      const rect = container.getBoundingClientRect();
+      const width = Math.max(Math.round(rect.width), 720);
+      const height = Math.max(Math.round(rect.height), 480);
+      return window.Plotly.toImage(container, { format: 'png', width, height, scale });
+    }
+
+    const svgEl = container.querySelector('svg');
+    if (!svgEl) throw new Error('No chart rendered to send.');
+    const rect = svgEl.getBoundingClientRect();
+    const w = Math.max(rect.width || 800, 320);
+    const h = Math.max(rect.height || 500, 240);
+    const xml = serializeSvg(svgEl);
+    const svgBlob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(svgBlob);
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(w * scale);
+        canvas.height = Math.round(h * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        resolve(canvas.toDataURL('image/png'));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not convert SVG chart.')); };
+      img.src = url;
+    });
+  }
+
+  return { exportChart, exportCSV, renderChartToDataUrl };
 })();

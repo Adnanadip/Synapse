@@ -1,5 +1,6 @@
-/* Synapse Offline App-Shell Service Worker (v1.0.0) */
-const CACHE_NAME = 'synapse-shell-v1';
+/* Synapse Offline App-Shell & Vendor CDN Service Worker (v1.1.0) */
+const CACHE_NAME = 'synapse-shell-v2';
+const VENDOR_CACHE = 'synapse-vendor-v1';
 
 const APP_SHELL = [
   './',
@@ -56,18 +57,51 @@ const APP_SHELL = [
   './tools/citations/js/citations.js'
 ];
 
+const VENDOR_ASSETS = [
+  'https://cdn.plot.ly/plotly-2.35.2.min.js',
+  'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
+  'https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'
+];
+
+const TRUSTED_VENDOR_ORIGINS = new Set([
+  'https://cdn.plot.ly',
+  'https://cdn.jsdelivr.net',
+  'https://unpkg.com',
+  'https://cdnjs.cloudflare.com',
+  'https://fonts.googleapis.com',
+  'https://fonts.gstatic.com'
+]);
+
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(APP_SHELL).catch(() => {}))
-      .then(() => self.skipWaiting())
+    Promise.all([
+      caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL).catch(() => {})),
+      caches.open(VENDOR_CACHE).then(cache =>
+        Promise.all(
+          VENDOR_ASSETS.map(url =>
+            fetch(url, { mode: 'cors' })
+              .then(res => (res && res.ok ? cache.put(url, res) : null))
+              .catch(() => null)
+          )
+        )
+      )
+    ]).then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
+      Promise.all(
+        keys
+          .filter(k => k !== CACHE_NAME && k !== VENDOR_CACHE)
+          .map(k => caches.delete(k))
+      )
     ).then(() => self.clients.claim())
   );
 });
@@ -77,10 +111,29 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // Skip cross-origin API calls (e.g. Crossref / PubMed lookups)
+
+  // Trusted CDN vendor libraries & fonts: Cache-first for true offline use
+  if (TRUSTED_VENDOR_ORIGINS.has(url.origin)) {
+    event.respondWith(
+      caches.open(VENDOR_CACHE).then(cache =>
+        cache.match(req).then(cached => {
+          if (cached) return cached;
+          return fetch(req).then(res => {
+            if (res && (res.ok || res.type === 'opaque')) {
+              cache.put(req, res.clone()).catch(() => {});
+            }
+            return res;
+          });
+        })
+      )
+    );
+    return;
+  }
+
+  // Skip other cross-origin APIs (e.g. Crossref DOI / PubMed PMID)
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML pages so updates land fast, falling back to cache offline
+  // Same-origin HTML: Network-first with offline cache fallback
   if (req.headers.get('accept') && req.headers.get('accept').includes('text/html')) {
     event.respondWith(
       fetch(req)
@@ -94,7 +147,7 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Stale-while-revalidate for CSS/JS/images
+  // Same-origin CSS/JS/images: Stale-while-revalidate
   event.respondWith(
     caches.match(req).then(cached => {
       const fetchPromise = fetch(req)

@@ -721,6 +721,29 @@
 
   $('#exportBtn').addEventListener('click', () => doExport());
   $('#quickExportBtn').addEventListener('click', () => doExport('png'));
+  const sendPdfBtn = $('#sendChartToPdfBtn');
+  if (sendPdfBtn) {
+    sendPdfBtn.addEventListener('click', async () => {
+      if (!window.SynapseBridge) return showError('Bridge unavailable.');
+      const prev = sendPdfBtn.textContent;
+      sendPdfBtn.disabled = true;
+      sendPdfBtn.textContent = 'Sending...';
+      try {
+        showError('');
+        const meta = R.getChart(state.chartId);
+        const dpi = Number($('#exportDpi').value) || 300;
+        const dataUrl = await Exporter.renderChartToDataUrl($('#chartCanvas'), meta.engine, dpi, state.canvasMode);
+        const fname = `${(state.title || meta.name).toLowerCase().replace(/[^a-z0-9]+/g, '_') || 'chart'}.png`;
+        await window.SynapseBridge.savePendingImage(dataUrl, fname);
+        window.location.href = '../pdf-studio/index.html?attach=image';
+      } catch (err) {
+        showError(err.message || 'Could not send chart to PDF Studio.');
+      } finally {
+        sendPdfBtn.disabled = false;
+        sendPdfBtn.textContent = prev;
+      }
+    });
+  }
 
   // Mobile Tab Switcher
   document.querySelectorAll('.mobile-tab').forEach(tab => {
@@ -742,7 +765,27 @@
   // Boot (wait briefly for deferred Plotly script if still loading)
   populateSelects();
   renderSavedCharts();
-  const boot = () => loadSample(state.chartId);
+  const boot = () => {
+    if (params.get('import') === 'text') {
+      try {
+        const raw = localStorage.getItem('synapse-handoff-wordcloud');
+        if (raw) {
+          const payload = JSON.parse(raw);
+          localStorage.removeItem('synapse-handoff-wordcloud');
+          if (payload && Array.isArray(payload.rows) && payload.rows.length) {
+            state.chartId = 'wordcloud';
+            state.dataset = { columns: ['Term', 'Count'], rows: payload.rows };
+            state.title = payload.title || 'Text Analytics Keywords';
+            state.map = { x: 'Term', y: 'Count' };
+            syncInputsFromState();
+            renderAll();
+            return;
+          }
+        }
+      } catch (_) {}
+    }
+    loadSample(state.chartId);
+  };
   if (document.readyState === 'complete') boot();
   else window.addEventListener('load', boot);
 })();
